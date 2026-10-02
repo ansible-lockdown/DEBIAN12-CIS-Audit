@@ -1,8 +1,8 @@
-# Debian 12 Goss config
+# Debian 12 Syver config
 
 ## Overview
 
-### Based on CIS Benchmark for Debian 12 LTS Benchmark v1.1.0
+### Based on CIS Benchmark for Debian 12 LTS Benchmark v2.0.0
 
 [Centre For Internet Security]
 
@@ -28,14 +28,14 @@ The listed variable for every control/benchmark can be turned on/off or section
 
 ## Requirements
 
-goss >= 0.4.7
+syver >= 0.13.0 (the audit content uses the goss file format, which syver reads unchanged)
 root privileges
 
 ## Branches
 
 If running as part of the ansible playbook, this will pull in the relevant branch for the version of benchmark you are remediating.
 
-- e.g. 1.0.0 will pull in branch benchmark_1.0.0
+- e.g. v2.0.0 will pull in branch benchmark_v2.0.0
 
 Devel is normally the latest benchmark version, so maybe different from the version of benchmark you wish to test.
 Details will show in the README as part of the remedation as to the benchmark for the version it is written for.
@@ -66,8 +66,9 @@ Pull requests are accepted from approved contributors only. To be onboarded, joi
 
 ## Links and Further information
 
-- [Goss]
-  - [Goss documentation]
+- [Syver]
+  - [Syver documentation]
+  - [goss vs Syver]
 - [Centre For Internet Security]
 
 <!----
@@ -77,9 +78,11 @@ README Links
 [Centre For Internet Security]: https://www.cisecurity.org
 [Read the Docs - Audit]: https://ansible-lockdown.readthedocs.io/en/latest/audit/getting-started-audit.html
 
-[goss documentation]: (https://github.com/krameff/goss/blob/devel/docs/index.md)
+[Syver documentation]: https://github.com/krameff/syver/blob/main/docs/index.md
 
-[Goss]: https://github.com/krameff/goss
+[goss vs Syver]: https://github.com/krameff/syver/blob/main/docs/goss-vs-syver.md
+
+[Syver]: https://github.com/krameff/syver
 
 [MindPoint Group]: https://mindpointgroup.com/cybersecurity-consulting/automate/baseline-modernization#GH_LockdownReadMe
 [Discord Community Discussions]: https://www.lockdownenterprise.com/discord

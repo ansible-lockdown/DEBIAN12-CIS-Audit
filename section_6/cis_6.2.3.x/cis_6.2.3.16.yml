@@ -3,35 +3,33 @@
 {{ if .Vars.deb12cis_level_2 }}
   {{ if .Vars.deb12cis_rule_6_2_3_16 }}
 command:
-  auditd_setfacl_cnf:
-    title: 6.2.3.16 | Ensure successful and unsuccessful attempts to use the setfacl command are collected | config
-    exec: grep setfacl /etc/audit/rules.d/*.rules
+  auditd_identity_pam_cnf:
+    title: 6.2.3.16 | Ensure events that modify /etc/pam.conf and /etc/pam.d/ information are collected | conf check
+    exec: grep -h identity /etc/audit/rules.d/*.rules
     exit-status: 0
     stdout:
-    - '/[^#]-a always,exit -F path=/usr/bin/setfacl -F perm=x -F auid>=1000 -F auid!=(unset|-1|4294967295) -k perm_chng/'
+    - '-w /etc/pam.conf -p wa -k identity'
+    - '-w /etc/pam.d -p wa -k identity'
     meta:
       server: 2
       workstation: 2
       CIS_ID:
       - 6.2.3.16
       NIST800-53R5:
-      - AU-2
-      - AU-12
-      - SI-5
-  auditd_setfacl_live:
-    title: 6.2.3.16 | Ensure successful and unsuccessful attempts to use the setfacl command are collected | running
-    exec: auditctl -l | grep setfacl
+      - AU-3
+  auditd_identity_pam_live:
+    title: 6.2.3.16 | Ensure events that modify /etc/pam.conf and /etc/pam.d/ information are collected | running
+    exec: auditctl -l | grep identity
     exit-status: 0
     stdout:
-    - '/-a always,exit -S all -F path=/usr/bin/setfacl -F perm=x -F auid>=1000 -F auid!=(unset|-1|4294967295) -F key=perm_chng/'
+    - '-w /etc/pam.conf -p wa -k identity'
+    - '-w /etc/pam.d -p wa -k identity'
     meta:
       server: 2
       workstation: 2
       CIS_ID:
       - 6.2.3.16
       NIST800-53R5:
-      - AU-2
-      - AU-12
-      - SI-5
+      - AU-3
   {{ end }}
 {{ end }}

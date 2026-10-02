@@ -3,35 +3,31 @@
 {{ if .Vars.deb12cis_level_2 }}
   {{ if .Vars.deb12cis_rule_6_2_3_15 }}
 command:
-  auditd_chcon_cnf:
-    title: 6.2.3.15 | Ensure successful and unsuccessful attempts to use the chcon command are collected | config
-    exec: grep chcon /etc/audit/rules.d/*.rules
+  auditd_identity_nsswitch_cnf:
+    title: 6.2.3.15 | Ensure events that modify /etc/nsswitch.conf file are collected | conf check
+    exec: grep -h identity /etc/audit/rules.d/*.rules
     exit-status: 0
     stdout:
-    - '/[^#]-a always,exit -F path=/usr/bin/chcon -F perm=x -F auid>=1000 -F auid!=(unset|-1|auid!=4294967295) -k perm_chng/'
+    - '-w /etc/nsswitch.conf -p wa -k identity'
     meta:
       server: 2
       workstation: 2
       CIS_ID:
       - 6.2.3.15
       NIST800-53R5:
-      - AU-2
-      - AU-12
-      - SI-5
-  auditd_chcon_live:
-    title: 6.2.3.15 | Ensure successful and unsuccessful attempts to use the chcon command are collected | running
-    exec: auditctl -l | grep chcon
+      - AU-3
+  auditd_identity_nsswitch_live:
+    title: 6.2.3.15 | Ensure events that modify /etc/nsswitch.conf file are collected | running
+    exec: auditctl -l | grep identity
     exit-status: 0
     stdout:
-    - '/-a always,exit -S all -F path=/usr/bin/chcon -F perm=x -F auid>=1000 -F auid!=(unset|-1|auid!=4294967295) -F key=perm_chng/'
+    - '-w /etc/nsswitch.conf -p wa -k identity'
     meta:
       server: 2
       workstation: 2
       CIS_ID:
       - 6.2.3.15
       NIST800-53R5:
-      - AU-2
-      - AU-12
-      - SI-5
+      - AU-3
   {{ end }}
 {{ end }}

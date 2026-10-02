@@ -3,17 +3,15 @@
 {{ if .Vars.deb12cis_desktop_required }}
   {{ if .Vars.deb12cis_level_1 }}
     {{ if .Vars.deb12cis_rule_1_7_6 }}
-file:
-  00-media-automount:
-    title: 1.7.6 | Ensure GDM automatic mounting of removable media is disabled
-    path: /etc/dconf/db/{{ .Vars.deb12cis_dconf_db_name }}.d/00-media-automount
-    exists: true
-    contents:
-    - '/^\[org\/gnome\/desktop\/media-handling\]$/'
-    - '/^automount=false$/'
-    - '/^automount-open=false$/'
-    - '!/^automount=true/'
-    - '!/^automount-open=true/'
+command:
+  gdm_xdmcp_disabled:
+    title: 1.7.6 | Ensure XDMCP is not enabled
+    exit-status: 0
+    exec: |
+      for f in /etc/gdm3/custom.conf /etc/gdm3/daemon.conf /etc/gdm/custom.conf /etc/gdm/daemon.conf; do [ -f "$f" ] && awk '/^[[:space:]]*\[/{x=0} /^[[:space:]]*\[xdmcp\]/{x=1; next} x && /^[[:space:]]*Enable[[:space:]]*=[[:space:]]*true/{print FILENAME ": " $0}' "$f"; done; echo checked
+    stdout:
+    - '/^checked$/'
+    - '!/^\//'
     meta:
       server: 1
       workstation: 1

@@ -1,0 +1,23 @@
+---
+
+{{ if .Vars.deb12cis_level_1 }}
+  {{ if .Vars.deb12cis_rule_1_5_12 }}
+command:
+  coredump_storage:
+    title: 1.5.12 | Ensure systemd-coredump Storage is configured
+    exit-status:
+      or:
+      - 0
+      - 2
+    exec: 'grep -Hs -E ''^\s*Storage\s*='' /etc/systemd/coredump.conf /etc/systemd/coredump.conf.d/*.conf /run/systemd/coredump.conf.d/*.conf /usr/local/lib/systemd/coredump.conf.d/*.conf /usr/lib/systemd/coredump.conf.d/*.conf'
+    stdout:
+    - '/^\/etc\/systemd\/coredump\.conf(\.d\/[^:]+\.conf)?:\s*Storage\s*=\s*none\s*$/'
+    - '!/:\s*Storage\s*=\s*(external|journal)/'
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 1.5.12
+      NIST800-53R5: CM-6
+  {{ end }}
+{{ end }}

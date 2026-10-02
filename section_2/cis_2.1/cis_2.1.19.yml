@@ -2,12 +2,23 @@
 
 {{ if .Vars.deb12cis_level_1 }}
   {{ if .Vars.deb12cis_rule_2_1_19 }}
-    {{ if not .Vars.deb12cis_xinetd_server }}
-      {{ if not .Vars.deb12cis_xinetd_mask }}
+    {{ if not .Vars.deb12cis_telnet_server }}
+      {{ if not .Vars.deb12cis_telnet_mask }}
 package:
-  xinetd_pkg:
-    title: 2.1.19 | Ensure xinetd services are not in use | pkg removed
-    name: xinetd
+  telnet_server_telnetd_pkg:
+    title: 2.1.19 | Ensure telnet server services are not in use | telnetd pkg removed
+    name: telnetd
+    installed: false
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 2.1.19
+      NIST800-53R5:
+      - CM-7
+  telnet_server_telnetd_ssl_pkg:
+    title: 2.1.19 | Ensure telnet server services are not in use | telnetd-ssl pkg removed
+    name: telnetd-ssl
     installed: false
     meta:
       server: 1
@@ -17,11 +28,11 @@ package:
       NIST800-53R5:
       - CM-7
       {{ end }}
-      {{ if .Vars.deb12cis_xinetd_mask }}
+      {{ if .Vars.deb12cis_telnet_mask }}
 file:
-  xinetd_service_masked:
-    title: 2.1.19 | Ensure xinetd services are not in use | masked
-    path: /etc/systemd/system/xinetd.service
+  telnet_server_inetutils_inetd_service_masked:
+    title: 2.1.19 | Ensure telnet server services are not in use | inetutils-inetd.service masked
+    path: /etc/systemd/system/inetutils-inetd.service
     exists: true
     filetype: symlink
     linked-to: /dev/null

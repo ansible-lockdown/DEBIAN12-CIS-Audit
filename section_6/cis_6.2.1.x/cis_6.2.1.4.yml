@@ -4,11 +4,11 @@
   {{ if .Vars.deb12cis_rule_6_2_1_4 }}
 command:
   audit_backlog_default_grub:
-    title: 6.2.1.4 | Ensure audit_backlog_limit is sufficient | default
+    title: 6.2.1.4 | Ensure audit_backlog_limit is configured | default
     exec: grep audit_backlog /etc/default/grub
     exit-status: 0
     stdout:
-    - '/^GRUB_CMDLINE_LINUX_DEFAULT=.*\saudit_backlog_limit=(8192|819[3-9]|8[2-9]{,2}|9[0-9]{3,9}|[1-9]{5,9}).*/'
+    - '/^GRUB_CMDLINE_LINUX_DEFAULT=.*\saudit_backlog_limit=(819[2-9]|8[2-9][0-9]{2}|9[0-9]{3}|[1-9][0-9]{4,})\b.*/'
     meta:
       server: 2
       workstation: 2

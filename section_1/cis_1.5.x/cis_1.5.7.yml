@@ -1,0 +1,21 @@
+---
+
+{{ if .Vars.deb12cis_level_1 }}
+  {{ if .Vars.deb12cis_rule_1_5_7 }}
+command:
+  apport_error_reporting:
+    title: 1.5.7 | Ensure Automatic Error Reporting is configured
+    exit-status: 0
+    exec: |
+      if dpkg-query -s apport >/dev/null 2>&1; then grep -Psi -- '^\h*enabled\h*=\h*[^0]\b' /etc/default/apport; echo "service=$(systemctl is-active apport.service 2>/dev/null)"; fi; echo checked
+    stdout:
+    - '/^checked$/'
+    - '!/^\s*enabled\s*=/'
+    - '!/^service=active$/'
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 1.5.7
+  {{ end }}
+{{ end }}

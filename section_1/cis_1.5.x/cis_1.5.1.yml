@@ -3,10 +3,10 @@
 {{ if .Vars.deb12cis_level_1 }}
   {{ if .Vars.deb12cis_rule_1_5_1 }}
 kernel-param:
-  address_space_random:
-    title: 1.5.1 | Ensure address space layout randomization is enabled | running
-    name: kernel.randomize_va_space
-    value: '2'
+  fs_protected_hardlinks:
+    title: 1.5.1 | Ensure fs.protected_hardlinks is configured | running
+    name: fs.protected_hardlinks
+    value: '1'
     meta:
       server: 1
       workstation: 1
@@ -14,13 +14,16 @@ kernel-param:
       - 1.5.1
       NIST800-53R5: CM-6
 command:
-  aslr_enabled_2:
-    title: 1.5.1 | Ensure address space layout randomization is enabled | conf
-    exit-status: 0
-    exec: 'grep "kernel\.randomize_va_space" /etc/sysctl.conf /etc/sysctl.d/*'
+  fs_protected_hardlinks_conf:
+    title: 1.5.1 | Ensure fs.protected_hardlinks is configured | conf
+    exit-status:
+      or:
+      - 0
+      - 2
+    exec: 'grep -Hs -E ''^\s*fs\.protected_hardlinks\s*='' /etc/sysctl.conf /etc/sysctl.d/*.conf /run/sysctl.d/*.conf /usr/local/lib/sysctl.d/*.conf /usr/lib/sysctl.d/*.conf'
     stdout:
-    - '/^\/etc\/sysctl\.(conf|d\/[^:]+\.conf):kernel\.randomize_va_space\s*=\s*2$/'
-    - '!/:\s*kernel\.randomize_va_space\s*=\s*([^2\s]|2\S)/'
+    - '/^\/etc\/sysctl\.(conf|d\/[^:]+\.conf):\s*fs\.protected_hardlinks\s*=\s*1\s*$/'
+    - '!/:\s*fs\.protected_hardlinks\s*=\s*([^1\s]|1\S)/'
     meta:
       server: 1
       workstation: 1

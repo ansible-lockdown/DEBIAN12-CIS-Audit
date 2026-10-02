@@ -1,0 +1,24 @@
+---
+
+{{ if .Vars.deb12cis_level_1 }}
+  {{ if .Vars.deb12cis_rule_1_6_2 }}
+file:
+  etc_issue_config:
+    title: 1.6.2 | Ensure /etc/issue is configured
+    path: /etc/issue
+    exists: true
+    contents:
+    - '!/\\[vrms]/'
+    - '!/(?i)\bdebian\b/'
+    - '{{ .Vars.deb12cis_warning_banner }}'
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 1.6.2
+      NIST800-53R5:
+      - CM-1
+      - CM-3
+      - CM-6
+  {{ end }}
+{{ end }}

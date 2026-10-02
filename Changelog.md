@@ -1,5 +1,23 @@
 # Debian 12 CIS
 
+# 2.0.0
+
+## CIS v2.0.0
+
+- benchmark_version v2.0.0, 333 controls
+- 50 controls retired, 78 renumbered, 73 added
+- 3.3.1.x and 3.3.2.x sysctl tests check running and effective config
+- section 4 rebuilt as 4.1.x ufw tests
+- 6.1.1.1.x journald and 6.1.2.x rsyslog folders, goss.yml gates updated
+- 6.2.3.x audit rule tests split per control, conf and running checks
+- 6.2.4.x tests match their titles
+- 1.7.x lock tests read every file in the locks directory
+- 2.1.2 mail listener test, 2.1.6 web server test merged from 2.1.18 files
+- 5.4.1.2, 5.3.3.1.3, 6.3.3, 6.2.1.3 level corrected to Level 2
+- 6.2.1.4 backlog regex accepts values above 9999
+- meta levels corrected for 1.1.1.11, 2.1.14, 2.2.3
+- run_audit.sh uses syver v0.13.0 by default
+
 # 1.1.0 - Initial
 
 ## October 2026 Updates

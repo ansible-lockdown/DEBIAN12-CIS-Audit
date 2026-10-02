@@ -3,17 +3,12 @@
 {{ if .Vars.deb12cis_level_2 }}
   {{ if .Vars.deb12cis_rule_6_2_3_9 }}
 command:
-  auditd_perms_cnf:
-    title: 6.2.3.9 | Ensure discretionary access control permission modification events are collected | conf check
-    exec: grep perm_mod /etc/audit/rules.d/*.rules
+  auditd_netplan_cnf:
+    title: 6.2.3.9 | Ensure events that modify /etc/netplan are collected | conf check
+    exec: if [ -d /etc/netplan ]; then grep -h -- '-w /etc/netplan ' /etc/audit/rules.d/*.rules; else echo "netplan not present"; fi
     exit-status: 0
     stdout:
-    - '/[^#]-a always,exit -F arch=b64 -S chmod,fchmod,fchmodat -F auid>=1000 -F auid!=(unset|-1|auid!=4294967295) -k perm_mod/'
-    - '/[^#]-a always,exit -F arch=b32 -S chmod,fchmod,fchmodat -F auid>=1000 -F auid!=(unset|-1|auid!=4294967295) -k perm_mod/'
-    - '/[^#]-a always,exit -F arch=b64 -S chown,fchown,lchown,fchownat -F auid>=1000 -F auid!=(unset|-1|auid!=4294967295) -k perm_mod/'
-    - '/[^#]-a always,exit -F arch=b32 -S chown,fchown,lchown,fchownat -F auid>=1000 -F auid!=(unset|-1|auid!=4294967295) -k perm_mod/'
-    - '/[^#]-a always,exit -F arch=b64 -S setxattr,lsetxattr,fsetxattr,removexattr,lremovexattr,fremovexattr -F auid>=1000 -F auid!=(unset|-1|auid!=4294967295) -k perm_mod/'
-    - '/[^#]-a always,exit -F arch=b32 -S setxattr,lsetxattr,fsetxattr,removexattr,lremovexattr,fremovexattr -F auid>=1000 -F auid!=(unset|-1|auid!=4294967295) -k perm_mod/'
+    - '/^(-w \/etc\/netplan -p wa -k system-locale|netplan not present)$/'
     meta:
       server: 2
       workstation: 2
@@ -22,17 +17,12 @@ command:
       NIST800-53R5:
       - AU-3
       - CM-6
-  auditd_perms_live:
-    title: 6.2.3.9 | Ensure discretionary access control permission modification events are collected | running
-    exec: auditctl -l | grep perm_mod
+  auditd_netplan_live:
+    title: 6.2.3.9 | Ensure events that modify /etc/netplan are collected | running
+    exec: if [ -d /etc/netplan ]; then auditctl -l | grep -- '-w /etc/netplan '; else echo "netplan not present"; fi
     exit-status: 0
     stdout:
-    - '/-a always,exit -F arch=b64 -S chmod,fchmod,fchmodat -F auid>=1000 -F auid!=-1 -F key=perm_mod/'
-    - '/-a always,exit -F arch=b32 -S chmod,fchmod,fchmodat -F auid>=1000 -F auid!=-1 -F key=perm_mod/'
-    - '/-a always,exit -F arch=b64 -S chown,fchown,lchown,fchownat -F auid>=1000 -F auid!=-1 -F key=perm_mod/'
-    - '/-a always,exit -F arch=b32 -S lchown,fchown,chown,fchownat -F auid>=1000 -F auid!=-1 -F key=perm_mod/'
-    - '/-a always,exit -F arch=b64 -S setxattr,lsetxattr,fsetxattr,removexattr,lremovexattr,fremovexattr -F auid>=1000 -F auid!=(unset|-1|auid!=4294967295) -F key=perm_mod/'
-    - '/-a always,exit -F arch=b32 -S setxattr,lsetxattr,fsetxattr,removexattr,lremovexattr,fremovexattr -F auid>=1000 -F auid!=(unset|-1|auid!=4294967295) -F key=perm_mod/'
+    - '/^(-w \/etc\/netplan -p wa -k system-locale|netplan not present)$/'
     meta:
       server: 2
       workstation: 2

@@ -2,27 +2,25 @@
 
 {{ if .Vars.deb12cis_level_1 }}
   {{ if .Vars.deb12cis_rule_1_5_3 }}
-command:
-  system_coredump_conf:
-    title: 1.5.3 | Ensure core dumps are restricted
-    exec: grep -Ps -- '^\h*\*\h+hard\h+core\h+0\b' /etc/security/limits.conf /etc/security/limits.d/*
-    exit-status:
-      or:
-      - 0
-      - 2
-    stdout:
-    - '/^\/etc\/security\/limits\.(conf|d\/[^:]+\.conf):\s*\*\s+hard\s+core\s+0(\s|$)/'
+kernel-param:
+  ptrace_restricted:
+    title: 1.5.3 | Ensure kernel.yama.ptrace_scope is configured | running
+    value: '1'
+    name: kernel.yama.ptrace_scope
     meta:
       server: 1
       workstation: 1
       CIS_ID:
       - 1.5.3
       NIST800-53R5: CM-6
-kernel-param:
-  fs.suid_dumpable_sysctl:
-    title: 1.5.3 | Ensure core dumps are restricted
-    value: '0'
-    name: fs.suid_dumpable
+command:
+  ptrace_restricted_2:
+    title: 1.5.3 | Ensure kernel.yama.ptrace_scope is configured | conf
+    exit-status: 0
+    exec: 'grep "kernel\.yama\.ptrace_scope" /etc/sysctl.conf /etc/sysctl.d/*'
+    stdout:
+    - '/^\/etc\/sysctl\.(conf|d\/[^:]+\.conf):kernel\.yama\.ptrace_scope\s*=\s*[1-3]$/'
+    - '!/:\s*kernel\.yama\.ptrace_scope\s*=\s*([^1-3\s]|[1-3]\S)/'
     meta:
       server: 1
       workstation: 1

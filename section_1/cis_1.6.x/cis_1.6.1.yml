@@ -1,0 +1,24 @@
+---
+
+{{ if .Vars.deb12cis_level_1 }}
+  {{ if .Vars.deb12cis_rule_1_6_1 }}
+command:
+  motd_config:
+    title: 1.6.1 | Ensure /etc/motd is configured
+    exit-status: 0
+    exec: |
+      grep -PsiH -- '(\\v|\\r|\\m|\\s|\bdebian\b)' /etc/motd /run/motd /usr/lib/motd /etc/motd.d/* /run/motd.d/* /usr/lib/motd.d/* /etc/update-motd.d/*; echo checked
+    stdout:
+    - '/^checked$/'
+    - '!/^\//'
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 1.6.1
+      NIST800-53R5:
+      - CM-1
+      - CM-3
+      - CM-6
+  {{ end }}
+{{ end }}

@@ -1,0 +1,31 @@
+---
+
+{{ if .Vars.deb12cis_level_1 }}
+  {{ if .Vars.deb12cis_rule_1_5_9 }}
+kernel-param:
+  address_space_random:
+    title: 1.5.9 | Ensure kernel.randomize_va_space is configured | running
+    name: kernel.randomize_va_space
+    value: '2'
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 1.5.9
+      NIST800-53R5: CM-6
+command:
+  aslr_enabled_2:
+    title: 1.5.9 | Ensure kernel.randomize_va_space is configured | conf
+    exit-status: 0
+    exec: 'grep "kernel\.randomize_va_space" /etc/sysctl.conf /etc/sysctl.d/*'
+    stdout:
+    - '/^\/etc\/sysctl\.(conf|d\/[^:]+\.conf):kernel\.randomize_va_space\s*=\s*2$/'
+    - '!/:\s*kernel\.randomize_va_space\s*=\s*([^2\s]|2\S)/'
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 1.5.9
+      NIST800-53R5: CM-6
+  {{ end }}
+{{ end }}

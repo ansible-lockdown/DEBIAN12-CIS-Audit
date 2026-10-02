@@ -1,15 +1,13 @@
 ---
 
 {{ if .Vars.deb12cis_level_1 }}
-  {{ if eq .Vars.deb12cis_syslog_type "journald"}}
-    {{ if .Vars.deb12cis_rule_6_1_2_2}}
-command:
-  forward_journald_disabled:
-    title: 6.1.2.2 | Ensure journald ForwardToSyslog is disabled
-    exec: 'systemd-analyze cat-config systemd/journald.conf | grep -Pi -- ''^\h*ForwardToSyslog\h*='' | tail -n 1'
-    exit-status: 0
-    stdout:
-    - '/(?i)^\s*ForwardToSyslog\s*=\s*no\s*$/'
+  {{ if .Vars.deb12cis_rule_6_1_2_2 }}
+service:
+  rsyslog_service:
+    title: 6.1.2.2 | Ensure rsyslog service is enabled and active
+    name: rsyslog.service
+    running: true
+    enabled: true
     meta:
       server: 1
       workstation: 1
@@ -17,9 +15,7 @@ command:
       - 6.1.2.2
       NIST800-53R5:
       - AU-2
-      - AU-6
-      - AU-7
+      - AU-3
       - AU-12
-    {{ end }}
   {{ end }}
 {{ end }}

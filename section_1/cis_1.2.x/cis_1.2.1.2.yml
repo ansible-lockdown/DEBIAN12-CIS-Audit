@@ -1,21 +1,21 @@
 ---
 
-{{ if .Vars.deb12cis_level_1 }}
-  {{ if .Vars.run_heavy_tests }}
-    {{ if .Vars.deb12cis_rule_1_2_1_2 }}
+{{ if .Vars.deb12cis_level_2 }}
+  {{ if .Vars.deb12cis_rule_1_2_1_2 }}
 command:
-  repos_configured:
-    title: 1.2.1.2 | Ensure package manager repositories are configured | Manual
+  apt_weak_dependencies:
+    title: 1.2.1.2 | Ensure weak dependencies are configured
     exit-status: 0
-    exec: echo "MANUAL - Ensure repos match site policy"
+    exec: apt-config dump | grep "APT::Install-"
     stdout:
-    - '!/MANUAL/'
+    - 'APT::Install-Recommends "0";'
+    - 'APT::Install-Suggests "0";'
+    - '!/APT::Install-(Recommends|Suggests) "(1|true)";/'
     meta:
-      server: 1
-      workstation: 1
+      server: 2
+      workstation: 2
       CIS_ID:
       - 1.2.1.2
       NIST800-53R5: SI-2
-    {{ end }}
   {{ end }}
 {{ end }}

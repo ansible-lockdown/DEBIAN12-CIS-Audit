@@ -3,37 +3,29 @@
 {{ if .Vars.deb12cis_level_1 }}
   {{ if .Vars.deb12cis_rule_1_1_1_9 }}
 command:
-  usb-storage:
-    title: 1.1.1.9 | Ensure usb-storage kernel module is not available
+  firewire-core:
+    title: 1.1.1.9 | Ensure firewire-core kernel module is not available
     exit-status: 0
-    exec: "modprobe -n -v usb-storage | grep -E '(usb-storage|install)'"
+    exec: "modprobe -n -v firewire-core | grep -E '(firewire|install)'"
     stdout:
-    - install /bin/true
+    - '/install \/bin\/(true|false)/'
     meta:
       server: 1
       workstation: 2
-      CIS_ID: 1.1.1.9
-      CISv9:
-      - 4.9
-      CISv9_IG1: false
-      CISv9_IG2: true
-      CISv9_IG3: true
-      NIST900-53R5: CM-7
-  blacklist_usb-storage:
-    title: 1.1.1.9 | Ensure usb-storage kernel module is not available | blacklist
+      CIS_ID:
+      - 1.1.1.9
+      NIST800-53R5: CM-7
+  blacklist_firewire-core:
+    title: 1.1.1.9 | Ensure firewire-core kernel module is not available | blacklist
     exit-status: 0
-    exec: grep usb-storage /etc/modprobe.d/*.conf
+    exec: grep firewire-core /etc/modprobe.d/*.conf
     stdout:
-      - '/blacklist usb-storage/'
+    - '/blacklist firewire-core(\s|$)/'
     meta:
       server: 1
       workstation: 2
-      CIS_ID: 1.1.1.9
-      CISv9:
-      - 4.9
-      CISv9_IG1: false
-      CISv9_IG2: true
-      CISv9_IG3: true
-      NIST900-53R5: CM-7
+      CIS_ID:
+      - 1.1.1.9
+      NIST800-53R5: CM-7
   {{ end }}
 {{ end }}

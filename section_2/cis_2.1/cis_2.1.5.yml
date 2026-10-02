@@ -2,12 +2,56 @@
 
 {{ if .Vars.deb12cis_level_1 }}
   {{ if .Vars.deb12cis_rule_2_1_5 }}
-    {{ if not .Vars.deb12cis_dnsmasq_server }}
-      {{ if not .Vars.deb12cis_dnsmasq_mask }}
+    {{ if not .Vars.deb12cis_dhcp_server }}
+      {{ if not .Vars.deb12cis_dhcp_mask }}
 package:
-  dnsmasq_pkg:
-    title: 2.1.5 | Ensure dnsmasq services are not in use | pkg removed
-    name: dnsmasq
+  dhcp_isc_dhcp_server_pkg:
+    title: 2.1.5 | Ensure dhcp server services are not in use | isc-dhcp-server pkg removed
+    name: isc-dhcp-server
+    installed: false
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 2.1.5
+      NIST800-53R5:
+      - CM-7
+  dhcp_kea_pkg:
+    title: 2.1.5 | Ensure dhcp server services are not in use | kea pkg removed
+    name: kea
+    installed: false
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 2.1.5
+      NIST800-53R5:
+      - CM-7
+  dhcp_kea_dhcp4_server_pkg:
+    title: 2.1.5 | Ensure dhcp server services are not in use | kea-dhcp4-server pkg removed
+    name: kea-dhcp4-server
+    installed: false
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 2.1.5
+      NIST800-53R5:
+      - CM-7
+  dhcp_kea_dhcp6_server_pkg:
+    title: 2.1.5 | Ensure dhcp server services are not in use | kea-dhcp6-server pkg removed
+    name: kea-dhcp6-server
+    installed: false
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 2.1.5
+      NIST800-53R5:
+      - CM-7
+  dhcp_kea_dhcp_ddns_server_pkg:
+    title: 2.1.5 | Ensure dhcp server services are not in use | kea-dhcp-ddns-server pkg removed
+    name: kea-dhcp-ddns-server
     installed: false
     meta:
       server: 1
@@ -17,11 +61,63 @@ package:
       NIST800-53R5:
       - CM-7
       {{ end }}
-      {{ if .Vars.deb12cis_dnsmasq_mask }}
+      {{ if .Vars.deb12cis_dhcp_mask }}
 file:
-  dnsmasq_service_masked:
-    title: 2.1.5 | Ensure dnsmasq services are not in use | masked
-    path: /etc/systemd/system/dnsmasq.service
+  dhcp_isc_dhcp_server_service_masked:
+    title: 2.1.5 | Ensure dhcp server services are not in use | isc-dhcp-server.service masked
+    path: /etc/systemd/system/isc-dhcp-server.service
+    exists: true
+    filetype: symlink
+    linked-to: /dev/null
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 2.1.5
+      NIST800-53R5:
+      - CM-7
+  dhcp_isc_dhcp_server6_service_masked:
+    title: 2.1.5 | Ensure dhcp server services are not in use | isc-dhcp-server6.service masked
+    path: /etc/systemd/system/isc-dhcp-server6.service
+    exists: true
+    filetype: symlink
+    linked-to: /dev/null
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 2.1.5
+      NIST800-53R5:
+      - CM-7
+  dhcp_kea_dhcp4_server_service_masked:
+    title: 2.1.5 | Ensure dhcp server services are not in use | kea-dhcp4-server.service masked
+    path: /etc/systemd/system/kea-dhcp4-server.service
+    exists: true
+    filetype: symlink
+    linked-to: /dev/null
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 2.1.5
+      NIST800-53R5:
+      - CM-7
+  dhcp_kea_dhcp6_server_service_masked:
+    title: 2.1.5 | Ensure dhcp server services are not in use | kea-dhcp6-server.service masked
+    path: /etc/systemd/system/kea-dhcp6-server.service
+    exists: true
+    filetype: symlink
+    linked-to: /dev/null
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 2.1.5
+      NIST800-53R5:
+      - CM-7
+  dhcp_kea_dhcp_ddns_server_service_masked:
+    title: 2.1.5 | Ensure dhcp server services are not in use | kea-dhcp-ddns-server.service masked
+    path: /etc/systemd/system/kea-dhcp-ddns-server.service
     exists: true
     filetype: symlink
     linked-to: /dev/null

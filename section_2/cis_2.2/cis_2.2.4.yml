@@ -10,7 +10,18 @@ package:
     name: telnet
     meta:
       server: 1
-      workstation: NA
+      workstation: 1
+      CIS_ID:
+      - 2.2.4
+      NIST800-53R5:
+      - CM-7
+  inetutils_telnet_client:
+    title: 2.2.4 | Ensure telnet client is not installed | inetutils-telnet
+    installed: false
+    name: inetutils-telnet
+    meta:
+      server: 1
+      workstation: 1
       CIS_ID:
       - 2.2.4
       NIST800-53R5:

@@ -1,0 +1,25 @@
+---
+
+{{ if .Vars.deb12cis_level_1 }}
+  {{ if .Vars.deb12cis_rule_1_6_5 }}
+command:
+  sshd_warning_banner_content:
+    title: 1.6.5 | Ensure sshd warning Banner is configured
+    exit-status: 0
+    exec: |
+      b="$(sshd -T 2>/dev/null | awk '$1 == "banner" {print $2}')"; echo "banner=$b"; [ -f "$b" ] && grep -PsiH -- '(\\v|\\r|\\m|\\s|\bdebian\b)' "$b"; echo checked
+    stdout:
+    - '/^checked$/'
+    - '/^banner=\/\S+$/'
+    - '!/^\//'
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 1.6.5
+      NIST800-53R5:
+      - CM-1
+      - CM-3
+      - CM-6
+  {{ end }}
+{{ end }}

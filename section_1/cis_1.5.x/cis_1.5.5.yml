@@ -1,0 +1,34 @@
+---
+
+{{ if .Vars.deb12cis_level_1 }}
+  {{ if .Vars.deb12cis_rule_1_5_5 }}
+kernel-param:
+  kernel_dmesg_restrict:
+    title: 1.5.5 | Ensure kernel.dmesg_restrict is configured | running
+    name: kernel.dmesg_restrict
+    value: '1'
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 1.5.5
+      NIST800-53R5: CM-6
+command:
+  kernel_dmesg_restrict_conf:
+    title: 1.5.5 | Ensure kernel.dmesg_restrict is configured | conf
+    exit-status:
+      or:
+      - 0
+      - 2
+    exec: 'grep -Hs -E ''^\s*kernel\.dmesg_restrict\s*='' /etc/sysctl.conf /etc/sysctl.d/*.conf /run/sysctl.d/*.conf /usr/local/lib/sysctl.d/*.conf /usr/lib/sysctl.d/*.conf'
+    stdout:
+    - '/^\/etc\/sysctl\.(conf|d\/[^:]+\.conf):\s*kernel\.dmesg_restrict\s*=\s*1\s*$/'
+    - '!/:\s*kernel\.dmesg_restrict\s*=\s*([^1\s]|1\S)/'
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 1.5.5
+      NIST800-53R5: CM-6
+  {{ end }}
+{{ end }}

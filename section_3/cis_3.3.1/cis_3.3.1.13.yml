@@ -1,0 +1,39 @@
+---
+
+{{ if .Vars.deb12cis_level_1 }}
+  {{ if .Vars.deb12cis_rule_3_3_1_13 }}
+kernel-param:
+  net.ipv4.conf.default.rp_filter:
+    title: 3.3.1.13 | Ensure net.ipv4.conf.default.rp_filter is configured | running
+    value: '1'
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 3.3.1.13
+      NIST800-53R5:
+      - CM-1
+      - CM-2
+      - CM-6
+      - CM-7
+      - IA-5
+command:
+  sysctl_conf_net_ipv4_conf_default_rp_filter:
+    title: 3.3.1.13 | Ensure net.ipv4.conf.default.rp_filter is configured | systemd-sysctl effective config
+    exec: '/lib/systemd/systemd-sysctl --cat-config | grep -E "^[[:space:]]*-?net[./]ipv4[./]conf[./]default[./]rp_filter[[:space:]]*=" | tail -n 1'
+    exit-status: 0
+    stdout:
+    - '/^\s*-?net[./]ipv4[./]conf[./]default[./]rp_filter\s*=\s*1\s*$/'
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 3.3.1.13
+      NIST800-53R5:
+      - CM-1
+      - CM-2
+      - CM-6
+      - CM-7
+      - IA-5
+  {{ end }}
+{{ end }}

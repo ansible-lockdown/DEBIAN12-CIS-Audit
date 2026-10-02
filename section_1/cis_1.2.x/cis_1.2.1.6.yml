@@ -1,0 +1,21 @@
+---
+
+{{ if .Vars.deb12cis_level_1 }}
+  {{ if .Vars.deb12cis_rule_1_2_1_6 }}
+command:
+  apt_auth_conf_d_file_access:
+    title: 1.2.1.6 | Ensure access to files in the /etc/apt/auth.conf.d/ directory is configured
+    exit-status: 0
+    exec: |
+      find -L /etc/apt/auth.conf.d/ -mindepth 1 -type f \( ! -user root -o ! -group root -o -perm /137 \) 2>/dev/null; echo checked
+    stdout:
+    - '/^checked$/'
+    - '!/^\//'
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 1.2.1.6
+      NIST800-53R5: AC-6
+  {{ end }}
+{{ end }}

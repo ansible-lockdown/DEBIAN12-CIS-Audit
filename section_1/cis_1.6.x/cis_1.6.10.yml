@@ -1,0 +1,23 @@
+---
+
+{{ if .Vars.deb12cis_level_1 }}
+  {{ if .Vars.deb12cis_rule_1_6_10 }}
+command:
+  sshd_banner_file_access:
+    title: 1.6.10 | Ensure access to sshd warning banner is configured
+    exit-status: 0
+    exec: |
+      b="$(sshd -T 2>/dev/null | awk '$1 == "banner" {print $2}')"; [ -e "$b" ] && find -L "$b" -maxdepth 0 \( ! -user root -o ! -group root -o -perm /133 \); echo checked
+    stdout:
+    - '/^checked$/'
+    - '!/^\//'
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 1.6.10
+      NIST800-53R5:
+      - AC-3
+      - MP-2
+  {{ end }}
+{{ end }}

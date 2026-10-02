@@ -3,11 +3,12 @@
 {{ if .Vars.deb12cis_desktop_required }}
   {{ if .Vars.deb12cis_level_1 }}
     {{ if .Vars.deb12cis_rule_1_7_2 }}
-file:
-  /etc/dconf/profile/gdm:
-    title: 1.7.2 | Ensure GDM login banner is configured | gdm profile
-    exists: true
-    contents:
+command:
+  gdm_last_login:
+    title: 1.7.2 | Ensure GDM disable-user-list is configured | gdm profile
+    exec: cat /etc/dconf/profile/gdm
+    exit-status: 0
+    stdout:
     - '/^user-db:user$/'
     - '/^system-db:gdm$/'
     - '/^file-db:\/usr\/share\/gdm\/greeter-dconf-defaults$/'
@@ -16,15 +17,24 @@ file:
       workstation: 1
       CIS_ID:
       - 1.7.2
-command:
-  gdm_banner_msg:
-    title: 1.7.2 | Ensure GDM login banner is configured | banner settings
-    exec: cat /etc/dconf/db/gdm.d/* 2>/dev/null | grep -E '^\s*banner-message-(enable|text)\s*='
+  gdm_disable_user:
+    title: 1.7.2 | Ensure GDM disable-user-list is configured | disable-user-list setting
+    exec: cat /etc/dconf/db/gdm.d/* 2>/dev/null | grep -E '^\s*disable-user-list\s*='
     exit-status: 0
     stdout:
-    - '/^banner-message-enable=true$/'
-    - '!/^\s*banner-message-enable\s*=\s*false/'
-    - "banner-message-text='{{ .Vars.deb12cis_warning_banner }}'"
+    - '/^disable-user-list=true$/'
+    - '!/^\s*disable-user-list\s*=\s*false/'
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 1.7.2
+  gdm_disable_user_list_locks:
+    title: 1.7.2 | Ensure GDM disable-user-list is configured | locked
+    exec: cat /etc/dconf/db/gdm.d/locks/* 2>/dev/null
+    exit-status: 0
+    stdout:
+    - '/^\/org\/gnome\/login\-screen\/disable\-user\-list$/'
     meta:
       server: 1
       workstation: 1

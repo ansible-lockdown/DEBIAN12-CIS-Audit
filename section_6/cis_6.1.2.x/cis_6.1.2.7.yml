@@ -1,0 +1,20 @@
+---
+
+{{ if .Vars.deb12cis_level_1 }}
+  {{ if .Vars.deb12cis_rule_6_1_2_7 }}
+command:
+  rsyslog_logrotate:
+    title: 6.1.2.7 | Ensure logrotate is configured | Manual Check
+    exec: echo "Manual | please check file rotaton matches site policy - logrotate"
+    exit-status: 0
+    stdout:
+    - '!/^Manual/'
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 6.1.2.7
+      NIST800-53R5:
+      - AU-8
+  {{ end }}
+{{ end }}

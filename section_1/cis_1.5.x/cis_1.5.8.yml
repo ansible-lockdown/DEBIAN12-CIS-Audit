@@ -1,0 +1,35 @@
+---
+
+{{ if .Vars.deb12cis_level_1 }}
+  {{ if .Vars.deb12cis_rule_1_5_8 }}
+command:
+  kernel_kptr_restrict_running:
+    title: 1.5.8 | Ensure kernel.kptr_restrict is configured | running
+    exit-status: 0
+    exec: sysctl -n kernel.kptr_restrict
+    stdout:
+    - '/^[12]$/'
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 1.5.8
+      NIST800-53R5: CM-6
+  kernel_kptr_restrict_conf:
+    title: 1.5.8 | Ensure kernel.kptr_restrict is configured | conf
+    exit-status:
+      or:
+      - 0
+      - 2
+    exec: 'grep -Hs -E ''^\s*kernel\.kptr_restrict\s*='' /etc/sysctl.conf /etc/sysctl.d/*.conf /run/sysctl.d/*.conf /usr/local/lib/sysctl.d/*.conf /usr/lib/sysctl.d/*.conf'
+    stdout:
+    - '/^\/etc\/sysctl\.(conf|d\/[^:]+\.conf):\s*kernel\.kptr_restrict\s*=\s*[12]\s*$/'
+    - '!/:\s*kernel\.kptr_restrict\s*=\s*([^12\s]|[12]\S)/'
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 1.5.8
+      NIST800-53R5: CM-6
+  {{ end }}
+{{ end }}

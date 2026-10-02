@@ -1,0 +1,24 @@
+---
+
+{{ if .Vars.deb12cis_level_1 }}
+  {{ if .Vars.deb12cis_rule_1_6_4 }}
+command:
+  pam_motd_configured:
+    title: 1.6.4 | Ensure pam_motd is configured
+    exit-status: 0
+    exec: |
+      for svc in sshd login su gdm-password; do f=/etc/pam.d/$svc; [ -f "$f" ] || f=/usr/lib/pam.d/$svc; [ -f "$f" ] || continue; grep -Pi '^\h*session\h+(required|optional)\h+pam_motd\.so\b.*\bmotd=' "$f" | grep -Po '\bmotd=\K\S+' | while read -r m; do [ -r "$m" ] && grep -PsiH -- '(\\v|\\r|\\m|\\s|\bdebian\b)' "$m"; done; done; echo checked
+    stdout:
+    - '/^checked$/'
+    - '!/^\//'
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 1.6.4
+      NIST800-53R5:
+      - CM-1
+      - CM-3
+      - CM-6
+  {{ end }}
+{{ end }}

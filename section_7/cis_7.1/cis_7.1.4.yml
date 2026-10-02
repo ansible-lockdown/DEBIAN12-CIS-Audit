@@ -4,7 +4,7 @@
   {{ if .Vars.deb12cis_rule_7_1_4 }}
 file:
   etcgroup-_perms:
-    title: 7.1.4 | Ensure permissions on /etc/group- are configured
+    title: 7.1.4 | Ensure access to /etc/group- is configured
     path: /etc/group-
     exists: true
     mode:

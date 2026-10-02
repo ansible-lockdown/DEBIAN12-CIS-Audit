@@ -3,15 +3,13 @@
 {{ if .Vars.deb12cis_level_2 }}
   {{ if .Vars.deb12cis_rule_6_2_3_7 }}
 command:
-  auditd_access_cnf:
-    title: 6.2.3.7 | Ensure unsuccessful file access attempts are collected | conf check
-    exec: grep access /etc/audit/rules.d/*.rules
+  auditd_hosts_files_cnf:
+    title: 6.2.3.7 | Ensure events that modify /etc/hosts and /etc/hostname are collected | conf check
+    exec: grep -h system-locale /etc/audit/rules.d/*.rules
     exit-status: 0
     stdout:
-    - '/[^#]-a always,exit -F arch=b32 -S creat,open,openat,truncate,ftruncate -F exit=-EACCES -F auid>=1000 -F auid!=(unset|-1|auid!=4294967295) -k access/'
-    - '/[^#]-a always,exit -F arch=b32 -S creat,open,openat,truncate,ftruncate -F exit=-EPERM -F auid>=1000 -F auid!=(unset|-1|auid!=4294967295) -k access/'
-    - '/[^#]-a always,exit -F arch=b64 -S creat,open,openat,truncate,ftruncate -F exit=-EACCES -F auid>=1000 -F auid!=(unset|-1|auid!=4294967295) -k access/'
-    - '/[^#]-a always,exit -F arch=b64 -S creat,open,openat,truncate,ftruncate -F exit=-EPERM -F auid>=1000 -F auid!=(unset|-1|auid!=4294967295) -k access/'
+    - '-w /etc/hosts -p wa -k system-locale'
+    - '-w /etc/hostname -p wa -k system-locale'
     meta:
       server: 2
       workstation: 2
@@ -19,15 +17,14 @@ command:
       - 6.2.3.7
       NIST800-53R5:
       - AU-3
-  auditd_access_live:
-    title: 6.2.3.7 | Ensure unsuccessful file access attempts are collected | running
-    exec: auditctl -l | grep access
+      - CM-6
+  auditd_hosts_files_live:
+    title: 6.2.3.7 | Ensure events that modify /etc/hosts and /etc/hostname are collected | running
+    exec: auditctl -l | grep system-locale
     exit-status: 0
     stdout:
-    - '/-a always,exit -F arch=b32 -S open,creat,truncate,ftruncate,openat -F exit=-EACCES -F auid>=1000 -F auid!=(unset|-1|auid!=4294967295) -F key=access/'
-    - '/-a always,exit -F arch=b32 -S open,creat,truncate,ftruncate,openat -F exit=-EPERM -F auid>=1000 -F auid!=(unset|-1|auid!=4294967295) -F key=access/'
-    - '/-a always,exit -F arch=b64 -S open,truncate,ftruncate,creat,openat -F exit=-EACCES -F auid>=1000 -F auid!=(unset|-1|auid!=4294967295) -F key=access/'
-    - '/-a always,exit -F arch=b64 -S open,truncate,ftruncate,creat,openat -F exit=-EPERM -F auid>=1000 -F auid!=(unset|-1|auid!=4294967295) -F key=access/'
+    - '-w /etc/hosts -p wa -k system-locale'
+    - '-w /etc/hostname -p wa -k system-locale'
     meta:
       server: 2
       workstation: 2
@@ -35,5 +32,6 @@ command:
       - 6.2.3.7
       NIST800-53R5:
       - AU-3
+      - CM-6
   {{ end }}
 {{ end }}

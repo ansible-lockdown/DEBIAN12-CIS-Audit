@@ -1,29 +1,32 @@
 ---
 
-{{ if .Vars.deb12cis_level_1 }}
+{{ if .Vars.deb12cis_level_2 }}
   {{ if .Vars.deb12cis_rule_1_5_2 }}
 kernel-param:
-  ptrace_restricted:
-    title: 1.5.2 | Ensure ptrace_scope is restricted | running
+  fs_protected_symlinks:
+    title: 1.5.2 | Ensure fs.protected_symlinks is configured | running
+    name: fs.protected_symlinks
     value: '1'
-    name: kernel.yama.ptrace_scope
     meta:
-      server: 1
-      workstation: 1
+      server: 2
+      workstation: 2
       CIS_ID:
       - 1.5.2
       NIST800-53R5: CM-6
 command:
-  ptrace_restricted_2:
-    title: 1.5.2 | Ensure ptrace_scope is restricted | conf
-    exit-status: 0
-    exec: 'grep "kernel\.yama\.ptrace_scope" /etc/sysctl.conf /etc/sysctl.d/*'
+  fs_protected_symlinks_conf:
+    title: 1.5.2 | Ensure fs.protected_symlinks is configured | conf
+    exit-status:
+      or:
+      - 0
+      - 2
+    exec: 'grep -Hs -E ''^\s*fs\.protected_symlinks\s*='' /etc/sysctl.conf /etc/sysctl.d/*.conf /run/sysctl.d/*.conf /usr/local/lib/sysctl.d/*.conf /usr/lib/sysctl.d/*.conf'
     stdout:
-    - '/^\/etc\/sysctl\.(conf|d\/[^:]+\.conf):kernel\.yama\.ptrace_scope\s*=\s*[1-3]$/'
-    - '!/:\s*kernel\.yama\.ptrace_scope\s*=\s*([^1-3\s]|[1-3]\S)/'
+    - '/^\/etc\/sysctl\.(conf|d\/[^:]+\.conf):\s*fs\.protected_symlinks\s*=\s*1\s*$/'
+    - '!/:\s*fs\.protected_symlinks\s*=\s*([^1\s]|1\S)/'
     meta:
-      server: 1
-      workstation: 1
+      server: 2
+      workstation: 2
       CIS_ID:
       - 1.5.2
       NIST800-53R5: CM-6

@@ -1,0 +1,23 @@
+---
+
+{{ if .Vars.deb12cis_level_1 }}
+  {{ if .Vars.deb12cis_rule_1_5_10 }}
+command:
+  core_hard_limit:
+    title: 1.5.10 | Ensure core file size is configured
+    exit-status:
+      or:
+      - 0
+      - 2
+    exec: 'grep -Hs -E ''^\s*\*\s+hard\s+core\b'' /etc/security/limits.conf /etc/security/limits.d/*'
+    stdout:
+    - '/^\/etc\/security\/limits\.(conf|d\/[^:]+):\s*\*\s+hard\s+core\s+0\s*$/'
+    - '!/:\s*\*\s+hard\s+core\s+([1-9]|0\S|unlimited|infinity)/'
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 1.5.10
+      NIST800-53R5: CM-6
+  {{ end }}
+{{ end }}

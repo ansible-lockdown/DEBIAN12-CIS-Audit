@@ -1,0 +1,21 @@
+---
+
+{{ if .Vars.deb12cis_level_1 }}
+  {{ if .Vars.deb12cis_rule_1_2_1_9 }}
+command:
+  apt_sources_list_d_file_access:
+    title: 1.2.1.9 | Ensure access to files in /etc/apt/sources.list.d are configured
+    exit-status: 0
+    exec: |
+      find -L /etc/apt/sources.list.d/ -mindepth 1 -type f \( ! -user root -o ! -group root -o -perm /133 \) 2>/dev/null; echo checked
+    stdout:
+    - '/^checked$/'
+    - '!/^\//'
+    meta:
+      server: 1
+      workstation: 2
+      CIS_ID:
+      - 1.2.1.9
+      NIST800-53R5: AC-6
+  {{ end }}
+{{ end }}

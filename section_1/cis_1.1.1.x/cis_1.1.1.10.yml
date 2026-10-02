@@ -3,16 +3,37 @@
 {{ if .Vars.deb12cis_level_1 }}
   {{ if .Vars.deb12cis_rule_1_1_1_10 }}
 command:
-  unused_filesystems:
-    title: 1.1.1.10 | Ensure unused filesystems kernel modules are not available | Manual Check will be needed to validate if alerts
+  usb-storage:
+    title: 1.1.1.10 | Ensure usb-storage kernel module is not available
     exit-status: 0
-    exec: modprobe -n -v
+    exec: "modprobe -n -v usb-storage | grep -E '(usb-storage|install)'"
     stdout:
-    - '!/(afs|ceph|cifs|exfat|ext|fat|fscache|fuse|gfs2|nfs_common|nfsd|smbfs_common)/'
+    - install /bin/true
     meta:
       server: 1
       workstation: 2
       CIS_ID: 1.1.1.10
+      CISv9:
+      - 4.9
+      CISv9_IG1: false
+      CISv9_IG2: true
+      CISv9_IG3: true
+      NIST800-53R5: CM-7
+  blacklist_usb-storage:
+    title: 1.1.1.10 | Ensure usb-storage kernel module is not available | blacklist
+    exit-status: 0
+    exec: grep usb-storage /etc/modprobe.d/*.conf
+    stdout:
+      - '/blacklist usb-storage/'
+    meta:
+      server: 1
+      workstation: 2
+      CIS_ID: 1.1.1.10
+      CISv9:
+      - 4.9
+      CISv9_IG1: false
+      CISv9_IG2: true
+      CISv9_IG3: true
       NIST800-53R5: CM-7
   {{ end }}
 {{ end }}

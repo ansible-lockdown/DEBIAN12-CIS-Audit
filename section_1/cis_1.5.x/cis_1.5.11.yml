@@ -1,0 +1,23 @@
+---
+
+{{ if .Vars.deb12cis_level_1 }}
+  {{ if .Vars.deb12cis_rule_1_5_11 }}
+command:
+  coredump_processsizemax:
+    title: 1.5.11 | Ensure systemd-coredump ProcessSizeMax is configured
+    exit-status:
+      or:
+      - 0
+      - 2
+    exec: 'grep -Hs -E ''^\s*ProcessSizeMax\s*='' /etc/systemd/coredump.conf /etc/systemd/coredump.conf.d/*.conf /run/systemd/coredump.conf.d/*.conf /usr/local/lib/systemd/coredump.conf.d/*.conf /usr/lib/systemd/coredump.conf.d/*.conf'
+    stdout:
+    - '/^\/etc\/systemd\/coredump\.conf(\.d\/[^:]+\.conf)?:\s*ProcessSizeMax\s*=\s*0\s*$/'
+    - '!/:\s*ProcessSizeMax\s*=\s*([^0\s]|0\S)/'
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 1.5.11
+      NIST800-53R5: CM-6
+  {{ end }}
+{{ end }}

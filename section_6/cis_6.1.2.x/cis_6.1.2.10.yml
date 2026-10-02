@@ -1,0 +1,32 @@
+---
+
+{{ if .Vars.deb12cis_level_2 }}
+  {{ if .Vars.deb12cis_rule_6_1_2_10 }}
+command:
+  rsyslog_forward_ca_cert:
+    title: 6.1.2.10 | Ensure rsyslog CA certificates are configured | DefaultNetstreamDriverCAFile set
+    exec: grep -Ehs '^[^#]*DefaultNetstreamDriverCAFile=' /etc/rsyslog.conf /etc/rsyslog.d/*.conf
+    exit-status: 0
+    stdout:
+    - '/DefaultNetstreamDriverCAFile="{{ .Vars.deb12cis_rsyslog_ca_certificate }}"/'
+    meta:
+      server: 2
+      workstation: 2
+      CIS_ID:
+      - 6.1.2.10
+      NIST800-53R5:
+      - AU-6
+file:
+  rsyslog_forward_ca_cert_file:
+    title: 6.1.2.10 | Ensure rsyslog CA certificates are configured | CA file exists
+    path: {{ .Vars.deb12cis_rsyslog_ca_certificate }}
+    exists: true
+    meta:
+      server: 2
+      workstation: 2
+      CIS_ID:
+      - 6.1.2.10
+      NIST800-53R5:
+      - AU-6
+  {{ end }}
+{{ end }}

@@ -4,7 +4,7 @@
   {{ if .Vars.deb12cis_rule_3_1_2 }}
 command:
   wireless_disabled:
-    title: 3.1.2 | Ensure wireless interfaces are disabled | disabled
+    title: 3.1.2 | Ensure wireless interfaces are not available | disabled
     exit-status: 0
     exec: "find /sys/class/net/*/wireless -type d 2>/dev/null | sed 's|/wireless$||' | while read iface; do cat \"$iface/operstate\" 2>/dev/null; done | grep -qv '^down$' && echo FAIL || echo OK"
     stdout:
@@ -12,7 +12,7 @@ command:
     - '!/^FAIL/'
     meta:
       server: 1
-      workstation: 2
+      workstation: NA
       CIS_ID:
       - 3.1.2
       NIST800-53R5:

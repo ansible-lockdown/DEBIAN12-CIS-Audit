@@ -1,0 +1,22 @@
+---
+
+{{ if .Vars.deb12cis_level_1 }}
+  {{ if .Vars.deb12cis_rule_1_6_7 }}
+file:
+  etc_issue_perms:
+    title: 1.6.7 | Ensure access to /etc/issue is configured
+    path: /etc/issue
+    exists: true
+    mode: "0644"
+    owner: root
+    group: root
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 1.6.7
+      NIST800-53R5:
+      - AC-3
+      - MP-2
+  {{ end }}
+{{ end }}

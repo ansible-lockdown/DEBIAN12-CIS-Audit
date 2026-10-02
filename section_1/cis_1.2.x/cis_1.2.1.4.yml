@@ -1,0 +1,22 @@
+---
+
+{{ if .Vars.deb12cis_level_1 }}
+  {{ if .Vars.deb12cis_rule_1_2_1_4 }}
+command:
+  apt_trusted_gpg_d_access:
+    title: 1.2.1.4 | Ensure access to /etc/apt/trusted.gpg.d directory is configured
+    exit-status: 0
+    exec: |
+      [ -d /etc/apt/trusted.gpg.d ] && echo exists; find -L /etc/apt/trusted.gpg.d -maxdepth 0 \( ! -user root -o ! -group root -o -perm /022 \) 2>/dev/null; echo checked
+    stdout:
+    - '/^checked$/'
+    - '/^exists$/'
+    - '!/^\//'
+    meta:
+      server: 1
+      workstation: 2
+      CIS_ID:
+      - 1.2.1.4
+      NIST800-53R5: AC-6
+  {{ end }}
+{{ end }}

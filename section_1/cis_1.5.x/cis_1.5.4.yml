@@ -1,0 +1,34 @@
+---
+
+{{ if .Vars.deb12cis_level_1 }}
+  {{ if .Vars.deb12cis_rule_1_5_4 }}
+kernel-param:
+  fs_suid_dumpable:
+    title: 1.5.4 | Ensure fs.suid_dumpable is configured | running
+    name: fs.suid_dumpable
+    value: '0'
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 1.5.4
+      NIST800-53R5: CM-6
+command:
+  fs_suid_dumpable_conf:
+    title: 1.5.4 | Ensure fs.suid_dumpable is configured | conf
+    exit-status:
+      or:
+      - 0
+      - 2
+    exec: 'grep -Hs -E ''^\s*fs\.suid_dumpable\s*='' /etc/sysctl.conf /etc/sysctl.d/*.conf /run/sysctl.d/*.conf /usr/local/lib/sysctl.d/*.conf /usr/lib/sysctl.d/*.conf'
+    stdout:
+    - '/^\/etc\/sysctl\.(conf|d\/[^:]+\.conf):\s*fs\.suid_dumpable\s*=\s*0\s*$/'
+    - '!/:\s*fs\.suid_dumpable\s*=\s*([^0\s]|0\S)/'
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 1.5.4
+      NIST800-53R5: CM-6
+  {{ end }}
+{{ end }}

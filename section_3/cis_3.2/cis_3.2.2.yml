@@ -1,34 +1,32 @@
 ---
 
-{{ if .Vars.deb12cis_level_2 }}
+{{ if .Vars.deb12cis_level_1 }}
   {{ if .Vars.deb12cis_rule_3_2_2 }}
 command:
-  modprobe_TIPC:
-    title: 3.2.2 | Ensure tipc kernel module is not available | tipc config
-    exit-status:
-      or:
-      - 0
-      - 1
-    exec: 'modprobe -n -v tipc'
+  modprobe_can:
+    title: 3.2.2 | Ensure can kernel module is not available | can config
+    exit-status: 0
+    exec: 'modprobe --showconfig | grep -E "^(install|blacklist)[[:space:]]+can([[:space:]]|$)"'
     stdout:
-      - '/install /bin/(true|false)/'
+    - '/^install can \/bin\/(true|false)/'
+    - '/^blacklist can$/'
     meta:
-      server: 2
-      workstation: 2
+      server: 1
+      workstation: 1
       CIS_ID:
       - 3.2.2
       NIST800-53R5:
       - CM-7
       - SI-4
-  lsmod_TIPC:
-    title: 3.2.2 | Ensure tipc kernel module is not available | running tipc
+  lsmod_can:
+    title: 3.2.2 | Ensure can kernel module is not available | running can
     exit-status: 1
-    exec: lsmod | grep -i tipc
+    exec: 'lsmod | grep -E "^can[[:space:]]"'
     stdout:
-    - '!/^.*/'
+    - '!/./'
     meta:
-      server: 2
-      workstation: 2
+      server: 1
+      workstation: 1
       CIS_ID:
       - 3.2.2
       NIST800-53R5:

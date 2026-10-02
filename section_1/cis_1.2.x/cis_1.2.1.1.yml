@@ -5,7 +5,7 @@
     {{ if .Vars.deb12cis_rule_1_2_1_1 }}
 command:
   gpg_keys:
-    title: 1.2.1.1 | Ensure GPG keys are configured | Manual
+    title: 1.2.1.1 | Ensure the source.list and .source files use the Signed-By option | Manual
     exit-status: 0
     exec: echo "MANUAL - Ensure gpg keys match site policy"
     stdout:

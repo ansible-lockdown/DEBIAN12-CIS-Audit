@@ -3,14 +3,27 @@
 {{ if .Vars.deb12cis_desktop_required }}
   {{ if .Vars.deb12cis_level_1 }}
     {{ if .Vars.deb12cis_rule_1_7_5 }}
+file:
+  00-media-autorun:
+    title: 1.7.5 | Ensure GDM autorun-never is configured
+    path: /etc/dconf/db/{{ .Vars.deb12cis_dconf_db_name }}.d/00-media-autorun
+    exists: true
+    contents:
+    - '/^\[org\/gnome\/desktop\/media-handling\]$/'
+    - '/^autorun-never=true$/'
+    - '!/^autorun-never=false/'
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 1.7.5
 command:
-  gdm_screensaver_locks:
-    title: 1.7.5 | Ensure GDM screen locks cannot be overridden
+  gdm_autorun_locks:
+    title: 1.7.5 | Ensure GDM autorun-never is configured | locked
     exec: cat /etc/dconf/db/{{ .Vars.deb12cis_dconf_db_name }}.d/locks/* 2>/dev/null
     exit-status: 0
     stdout:
-    - '/^\/org\/gnome\/desktop\/session\/idle\-delay$/'
-    - '/^\/org\/gnome\/desktop\/screensaver\/lock\-delay$/'
+    - '/^\/org\/gnome\/desktop\/media\-handling\/autorun\-never$/'
     meta:
       server: 1
       workstation: 1

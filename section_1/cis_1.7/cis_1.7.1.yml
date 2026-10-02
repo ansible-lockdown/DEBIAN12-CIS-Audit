@@ -1,16 +1,45 @@
 ---
 
-{{ if not .Vars.deb12cis_desktop_required }}
-  {{ if .Vars.deb12cis_level_2 }}
+{{ if .Vars.deb12cis_desktop_required }}
+  {{ if .Vars.deb12cis_level_1 }}
     {{ if .Vars.deb12cis_rule_1_7_1 }}
-package:
-  gdm_removed:
-    title: 1.7.1 | Ensure GDM is removed
-    installed: false
-    name: gdm
+file:
+  /etc/dconf/profile/gdm:
+    title: 1.7.1 | Ensure GDM login banner is configured | gdm profile
+    exists: true
+    contents:
+    - '/^user-db:user$/'
+    - '/^system-db:gdm$/'
+    - '/^file-db:\/usr\/share\/gdm\/greeter-dconf-defaults$/'
     meta:
-      server: 2
-      workstation: NA
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 1.7.1
+command:
+  gdm_banner_msg:
+    title: 1.7.1 | Ensure GDM login banner is configured | banner settings
+    exec: cat /etc/dconf/db/gdm.d/* 2>/dev/null | grep -E '^\s*banner-message-(enable|text)\s*='
+    exit-status: 0
+    stdout:
+    - '/^banner-message-enable=true$/'
+    - '!/^\s*banner-message-enable\s*=\s*false/'
+    - "banner-message-text='{{ .Vars.deb12cis_warning_banner }}'"
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 1.7.1
+  gdm_banner_locks:
+    title: 1.7.1 | Ensure GDM login banner is configured | locked
+    exec: cat /etc/dconf/db/gdm.d/locks/* 2>/dev/null
+    exit-status: 0
+    stdout:
+    - '/^\/org\/gnome\/login\-screen\/banner\-message\-enable$/'
+    - '/^\/org\/gnome\/login\-screen\/banner\-message\-text$/'
+    meta:
+      server: 1
+      workstation: 1
       CIS_ID:
       - 1.7.1
     {{ end }}

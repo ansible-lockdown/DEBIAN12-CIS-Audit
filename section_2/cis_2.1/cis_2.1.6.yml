@@ -2,12 +2,13 @@
 
 {{ if .Vars.deb12cis_level_1 }}
   {{ if .Vars.deb12cis_rule_2_1_6 }}
-    {{ if not .Vars.deb12cis_ftp_server }}
-      {{ if not .Vars.deb12cis_ftp_mask }}
+    {{ if or (and (not .Vars.deb12cis_apache2_server) (not .Vars.deb12cis_apache2_mask)) (and (not .Vars.deb12cis_nginx_server) (not .Vars.deb12cis_nginx_mask)) }}
 package:
-  ftp_pkg:
-    title: 2.1.6 | Ensure ftp server services are not in use | pkg removed
-    name: vsftpd
+      {{ if not .Vars.deb12cis_apache2_server }}
+        {{ if not .Vars.deb12cis_apache2_mask }}
+  web_apache2_pkg:
+    title: 2.1.6 | Ensure web server services are not in use | apache2 pkg removed
+    name: apache2
     installed: false
     meta:
       server: 1
@@ -16,12 +17,31 @@ package:
       - 2.1.6
       NIST800-53R5:
       - CM-7
+        {{ end }}
       {{ end }}
-      {{ if .Vars.deb12cis_ftp_mask }}
+      {{ if not .Vars.deb12cis_nginx_server }}
+        {{ if not .Vars.deb12cis_nginx_mask }}
+  web_nginx_pkg:
+    title: 2.1.6 | Ensure web server services are not in use | nginx pkg removed
+    name: nginx
+    installed: false
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 2.1.6
+      NIST800-53R5:
+      - CM-7
+        {{ end }}
+      {{ end }}
+    {{ end }}
+    {{ if or (and (not .Vars.deb12cis_apache2_server) .Vars.deb12cis_apache2_mask) (and (not .Vars.deb12cis_nginx_server) .Vars.deb12cis_nginx_mask) }}
 file:
-  ftp_service_masked:
-    title: 2.1.6 | Ensure ftp server services are not in use | masked
-    path: /etc/systemd/system/vsftpd.service
+      {{ if not .Vars.deb12cis_apache2_server }}
+        {{ if .Vars.deb12cis_apache2_mask }}
+  web_apache2_service_masked:
+    title: 2.1.6 | Ensure web server services are not in use | apache2.service masked
+    path: /etc/systemd/system/apache2.service
     exists: true
     filetype: symlink
     linked-to: /dev/null
@@ -32,6 +52,37 @@ file:
       - 2.1.6
       NIST800-53R5:
       - CM-7
+  web_apache2_socket_masked:
+    title: 2.1.6 | Ensure web server services are not in use | apache2.socket masked
+    path: /etc/systemd/system/apache2.socket
+    exists: true
+    filetype: symlink
+    linked-to: /dev/null
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 2.1.6
+      NIST800-53R5:
+      - CM-7
+        {{ end }}
+      {{ end }}
+      {{ if not .Vars.deb12cis_nginx_server }}
+        {{ if .Vars.deb12cis_nginx_mask }}
+  web_nginx_service_masked:
+    title: 2.1.6 | Ensure web server services are not in use | nginx.service masked
+    path: /etc/systemd/system/nginx.service
+    exists: true
+    filetype: symlink
+    linked-to: /dev/null
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 2.1.6
+      NIST800-53R5:
+      - CM-7
+        {{ end }}
       {{ end }}
     {{ end }}
   {{ end }}

@@ -1,0 +1,24 @@
+---
+
+{{ if .Vars.deb12cis_level_2 }}
+  {{ if .Vars.deb12cis_rule_5_1_24 }}
+command:
+  sshd_listenaddress:
+    title: 5.1.24 | Ensure sshd ListenAddress is configured
+    exec: sshd -T | grep -i '^listenaddress'
+    exit-status: 0
+    stdout:
+    {{ if .Vars.deb12cis_sshd_listen_address }}
+    - '/(?i)^listenaddress\s+\[?{{ .Vars.deb12cis_sshd_listen_address }}/'
+    {{ end }}
+    - '!/(?i)^listenaddress\s+(0\.0\.0\.0|\[::\]):/'
+    meta:
+      server: 2
+      workstation: 2
+      CIS_ID:
+      - 5.1.24
+      NIST800-53R5:
+      - CM-6
+      - CM-7
+  {{ end }}
+{{ end }}

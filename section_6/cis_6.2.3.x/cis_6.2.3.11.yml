@@ -3,14 +3,12 @@
 {{ if .Vars.deb12cis_level_2 }}
   {{ if .Vars.deb12cis_rule_6_2_3_11 }}
 command:
-  auditd_sessions_cnf:
-    title: 6.2.3.11 | Ensure session initiation information is collected | conf check
-    exec: grep session /etc/audit/rules.d/*.rules
+  auditd_identity_group_cnf:
+    title: 6.2.3.11 | Ensure events that modify /etc/group information are collected | conf check
+    exec: grep -h identity /etc/audit/rules.d/*.rules
     exit-status: 0
     stdout:
-    - '-w /var/run/utmp -p wa -k session'
-    - '-w /var/log/wtmp -p wa -k session'
-    - '-w /var/log/btmp -p wa -k session'
+    - '-w /etc/group -p wa -k identity'
     meta:
       server: 2
       workstation: 2
@@ -18,14 +16,12 @@ command:
       - 6.2.3.11
       NIST800-53R5:
       - AU-3
-  auditd_session_live:
-    title: 6.2.3.11 | Ensure session initiation information is collected | running
-    exec: auditctl -l | grep session
+  auditd_identity_group_live:
+    title: 6.2.3.11 | Ensure events that modify /etc/group information are collected | running
+    exec: auditctl -l | grep identity
     exit-status: 0
     stdout:
-    - '-w /var/run/utmp -p wa -k session'
-    - '-w /var/log/wtmp -p wa -k session'
-    - '-w /var/log/btmp -p wa -k session'
+    - '-w /etc/group -p wa -k identity'
     meta:
       server: 2
       workstation: 2
