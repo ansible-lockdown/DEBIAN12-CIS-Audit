@@ -4,6 +4,7 @@
 ## December 2026 - QA fixes
 
 - 1.1.1.3: hfs no longer matched by hfsplus
+- 1.1.1.6: checks the overlay module name, /bin/true or /bin/false
 - 1.1.1.10: manual check, modprobe without a module could never pass
 - 1.1.2.x: mount option tests skipped when the partition is not mounted
 - 1.1.2.x: fstab patterns ignore commented lines

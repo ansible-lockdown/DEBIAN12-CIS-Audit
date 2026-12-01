@@ -6,9 +6,9 @@ command:
   overlayfs:
     title: 1.1.1.6 | Ensure overlayfs kernel module is not available | disabled
     exit-status: 0
-    exec: "modprobe -n -v overlayfs | grep -E '(overlayfs|install)'"
+    exec: "modprobe -n -v overlay | grep -E '(overlay|install)'"
     stdout:
-    - install /bin/true
+    - '/install \/bin\/(true|false)/'
     meta:
       server: 2
       workstation: 2
@@ -17,9 +17,9 @@ command:
   blacklist_overlayfs:
     title: 1.1.1.6 | Ensure overlayfs kernel module is not available | blacklist
     exit-status: 0
-    exec: grep overlayfs /etc/modprobe.d/*.conf
+    exec: grep -h overlay /etc/modprobe.d/*.conf
     stdout:
-      - '/blacklist overlayfs/'
+      - '/^\s*blacklist\s+overlay\b/'
     meta:
       server: 2
       workstation: 2
