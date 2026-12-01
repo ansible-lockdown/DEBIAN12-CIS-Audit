@@ -5,7 +5,7 @@
 file:
   sshd_KEX:
     title: 5.1.12 | Ensure sshd KexAlgorithms is configured
-    path: /etc/ssh/sshd_config
+    path: {{ .Vars.deb12cis_sshd_config_file }}
     exists: true
     contents:
     - '/^KexAlgorithms {{ .Vars.deb12cis_sshd_kex_algorithms }}/'

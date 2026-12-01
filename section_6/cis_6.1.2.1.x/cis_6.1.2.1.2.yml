@@ -9,10 +9,10 @@ file:
     path: /etc/systemd/journal-upload.conf
     exists: true
     contents:
-    - '/^URL=/'
-    - '/ServerKeyFile=.*.pem'
-    - '/ServerCertificateFile=.*.pem'
-    - '/TrustedCertificateFile=.*.pem'
+    - '/^\s*URL=\S+/'
+    - '/^\s*ServerKeyFile=\S+\.pem\s*$/'
+    - '/^\s*ServerCertificateFile=\S+\.pem\s*$/'
+    - '/^\s*TrustedCertificateFile=\S+\.pem\s*$/'
     meta:
       server: 1
       workstation: 1

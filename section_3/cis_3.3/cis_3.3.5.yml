@@ -4,9 +4,9 @@
   {{ if .Vars.deb12cis_rule_3_3_5 }}
 kernel-param:
   net.ipv4.conf.all.accept_redirects:
-    title: 3.3.5 | Ensure icmp redirects are not accepted
-    value: '0'
+    title: 3.3.5 | Ensure icmp redirects are not accepted | net.ipv4.conf.all.accept_redirects running
     name: net.ipv4.conf.all.accept_redirects
+    value: '0'
     meta:
       server: 1
       workstation: 1
@@ -19,9 +19,9 @@ kernel-param:
       - CM-7
       - IA-5
   net.ipv4.conf.default.accept_redirects:
-    title: 3.3.5 | Ensure icmp redirects are not accepted
-    value: '0'
+    title: 3.3.5 | Ensure icmp redirects are not accepted | net.ipv4.conf.default.accept_redirects running
     name: net.ipv4.conf.default.accept_redirects
+    value: '0'
     meta:
       server: 1
       workstation: 1
@@ -34,9 +34,10 @@ kernel-param:
       - CM-7
       - IA-5
   net.ipv6.conf.all.accept_redirects:
-    title: 3.3.5 | Ensure icmp redirects are not accepted
-    value: '0'
+    title: 3.3.5 | Ensure icmp redirects are not accepted | net.ipv6.conf.all.accept_redirects running
+    skip: {{ not .Vars.deb12cis_ipv6_required }}
     name: net.ipv6.conf.all.accept_redirects
+    value: '0'
     meta:
       server: 1
       workstation: 1
@@ -49,9 +50,10 @@ kernel-param:
       - CM-7
       - IA-5
   net.ipv6.conf.default.accept_redirects:
-    title: 3.3.5 | Ensure icmp redirects are not accepted
-    value: '0'
+    title: 3.3.5 | Ensure icmp redirects are not accepted | net.ipv6.conf.default.accept_redirects running
+    skip: {{ not .Vars.deb12cis_ipv6_required }}
     name: net.ipv6.conf.default.accept_redirects
+    value: '0'
     meta:
       server: 1
       workstation: 1
@@ -64,16 +66,15 @@ kernel-param:
       - CM-7
       - IA-5
 command:
-  ipv4_all_accept_redirects:
-    title: 3.3.5 | Ensure icmp redirects are not accepted | live ipv4 all
-    exec: grep net.ipv4.conf.all.accept_redirects /etc/sysctl.conf /etc/sysctl.d/*.conf /run/sysctl.d/*.conf /usr/local/lib/sysctl.d/*.conf /usr/lib/sysctl.d/*.conf /lib/sysctl.d/*.conf
-    exit-status:
-      or:
-      - 0
-      - 2
+  net_ipv4_conf_all_accept_redirects_conf:
+    title: 3.3.5 | Ensure icmp redirects are not accepted | net.ipv4.conf.all.accept_redirects persistent
+    exec: |
+      l_sysctl="$(readlink -f /lib/systemd/systemd-sysctl)"
+      l_ufwscf="$([ -f /etc/default/ufw ] && awk -F= '/^[[:space:]]*IPT_SYSCTL=/ {print $2}' /etc/default/ufw | tr -d '"' | xargs)"
+      { "$l_sysctl" --cat-config 2>/dev/null; [ -n "$l_ufwscf" ] && cat "$l_ufwscf" 2>/dev/null; } | awk -F= -v p="net.ipv4.conf.all.accept_redirects" '!/^[[:space:]]*[#;]/ && index($0, "=") { k = $1; gsub(/[[:space:]]/, "", k); sub(/^-/, "", k); gsub(/\//, ".", k); if (k == p) { v = $2; gsub(/[[:space:]]/, "", v) } } END { print p "=" v }'
+    exit-status: 0
     stdout:
-    - '/.*:net.ipv4.conf.all.accept_redirects( |)=( |)0/'
-    - '!/.*:net.ipv4.conf.all.accept_redirects( |)=( |)1/'
+    - '/^net\.ipv4\.conf\.all\.accept_redirects=0$/'
     meta:
       server: 1
       workstation: 1
@@ -85,16 +86,15 @@ command:
       - CM-6
       - CM-7
       - IA-5
-  ipv4_default_accept_redirects:
-    title: 3.3.5 | Ensure icmp redirects are not accepted | live ipv4 default
-    exec: grep net.ipv4.conf.default.accept_redirects /etc/sysctl.conf /etc/sysctl.d/*.conf /run/sysctl.d/*.conf /usr/local/lib/sysctl.d/*.conf /usr/lib/sysctl.d/*.conf /lib/sysctl.d/*.conf
-    exit-status:
-      or:
-      - 0
-      - 2
+  net_ipv4_conf_default_accept_redirects_conf:
+    title: 3.3.5 | Ensure icmp redirects are not accepted | net.ipv4.conf.default.accept_redirects persistent
+    exec: |
+      l_sysctl="$(readlink -f /lib/systemd/systemd-sysctl)"
+      l_ufwscf="$([ -f /etc/default/ufw ] && awk -F= '/^[[:space:]]*IPT_SYSCTL=/ {print $2}' /etc/default/ufw | tr -d '"' | xargs)"
+      { "$l_sysctl" --cat-config 2>/dev/null; [ -n "$l_ufwscf" ] && cat "$l_ufwscf" 2>/dev/null; } | awk -F= -v p="net.ipv4.conf.default.accept_redirects" '!/^[[:space:]]*[#;]/ && index($0, "=") { k = $1; gsub(/[[:space:]]/, "", k); sub(/^-/, "", k); gsub(/\//, ".", k); if (k == p) { v = $2; gsub(/[[:space:]]/, "", v) } } END { print p "=" v }'
+    exit-status: 0
     stdout:
-    - '/.*:net.ipv4.conf.default.accept_redirects( |)=( |)0/'
-    - '!/.*:net.ipv4.conf.default.accept_redirects( |)=( |)1/'
+    - '/^net\.ipv4\.conf\.default\.accept_redirects=0$/'
     meta:
       server: 1
       workstation: 1
@@ -106,16 +106,16 @@ command:
       - CM-6
       - CM-7
       - IA-5
-  ipv6_all_accept_redirects:
-    title: 3.3.5 | Ensure icmp redirects are not accepted | live ipv6 all
-    exec: grep net.ipv6.conf.all.accept_redirects /etc/sysctl.conf /etc/sysctl.d/*.conf /run/sysctl.d/*.conf /usr/local/lib/sysctl.d/*.conf /usr/lib/sysctl.d/*.conf /lib/sysctl.d/*.conf
-    exit-status:
-      or:
-      - 0
-      - 2
+  net_ipv6_conf_all_accept_redirects_conf:
+    title: 3.3.5 | Ensure icmp redirects are not accepted | net.ipv6.conf.all.accept_redirects persistent
+    skip: {{ not .Vars.deb12cis_ipv6_required }}
+    exec: |
+      l_sysctl="$(readlink -f /lib/systemd/systemd-sysctl)"
+      l_ufwscf="$([ -f /etc/default/ufw ] && awk -F= '/^[[:space:]]*IPT_SYSCTL=/ {print $2}' /etc/default/ufw | tr -d '"' | xargs)"
+      { "$l_sysctl" --cat-config 2>/dev/null; [ -n "$l_ufwscf" ] && cat "$l_ufwscf" 2>/dev/null; } | awk -F= -v p="net.ipv6.conf.all.accept_redirects" '!/^[[:space:]]*[#;]/ && index($0, "=") { k = $1; gsub(/[[:space:]]/, "", k); sub(/^-/, "", k); gsub(/\//, ".", k); if (k == p) { v = $2; gsub(/[[:space:]]/, "", v) } } END { print p "=" v }'
+    exit-status: 0
     stdout:
-    - '/.*:net.ipv6.conf.all.accept_redirects( |)=( |)0/'
-    - '!/.*:net.ipv6.conf.all.accept_redirects( |)=( |)1/'
+    - '/^net\.ipv6\.conf\.all\.accept_redirects=0$/'
     meta:
       server: 1
       workstation: 1
@@ -127,16 +127,16 @@ command:
       - CM-6
       - CM-7
       - IA-5
-  ipv6_default_accept_redirects:
-    title: 3.3.5 | Ensure icmp redirects are not accepted | live ipv6 default
-    exec: grep net.ipv6.conf.default.accept_redirects /etc/sysctl.conf /etc/sysctl.d/*.conf /run/sysctl.d/*.conf /usr/local/lib/sysctl.d/*.conf /usr/lib/sysctl.d/*.conf /lib/sysctl.d/*.conf
-    exit-status:
-      or:
-      - 0
-      - 2
+  net_ipv6_conf_default_accept_redirects_conf:
+    title: 3.3.5 | Ensure icmp redirects are not accepted | net.ipv6.conf.default.accept_redirects persistent
+    skip: {{ not .Vars.deb12cis_ipv6_required }}
+    exec: |
+      l_sysctl="$(readlink -f /lib/systemd/systemd-sysctl)"
+      l_ufwscf="$([ -f /etc/default/ufw ] && awk -F= '/^[[:space:]]*IPT_SYSCTL=/ {print $2}' /etc/default/ufw | tr -d '"' | xargs)"
+      { "$l_sysctl" --cat-config 2>/dev/null; [ -n "$l_ufwscf" ] && cat "$l_ufwscf" 2>/dev/null; } | awk -F= -v p="net.ipv6.conf.default.accept_redirects" '!/^[[:space:]]*[#;]/ && index($0, "=") { k = $1; gsub(/[[:space:]]/, "", k); sub(/^-/, "", k); gsub(/\//, ".", k); if (k == p) { v = $2; gsub(/[[:space:]]/, "", v) } } END { print p "=" v }'
+    exit-status: 0
     stdout:
-    - '/.*:net.ipv6.conf.default.accept_redirects( |)=( |)0/'
-    - '!/.*:net.ipv6.conf.default.accept_redirects( |)=( |)1/'
+    - '/^net\.ipv6\.conf\.default\.accept_redirects=0$/'
     meta:
       server: 1
       workstation: 1

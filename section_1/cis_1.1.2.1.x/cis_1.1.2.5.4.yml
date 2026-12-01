@@ -2,11 +2,13 @@
 
 {{ if .Vars.deb12cis_level_1 }}
   {{ if .Vars.deb12cis_rule_1_1_2_5_4 }}
+  {{ $mounted := regexMatch `(?m)^\S+ /var/tmp ` (readFile "/proc/self/mounts") }}
 mount:
   var_tmp_noexec_options:
     title: 1.1.2.5.4 | Ensure noexec option set on /var/tmp partition
     mountpoint: '/var/tmp'
     exists: true
+    skip: {{ not $mounted }}
     opts:
     - noexec
     meta:
@@ -22,9 +24,10 @@ file:
   var_tmp_noexec_fstab_options:
     title: 1.1.2.5.4 | Ensure noexec option set on /var/tmp partition
     exists: true
+    skip: {{ not $mounted }}
     path: /etc/fstab
     contents:
-    - '/\s\/var\/tmp\s.*noexec.*/'
+    - '/^\s*[^#\s]\S*\s+\/var\/tmp\s+\S+\s+\S*\bnoexec\b/'
     meta:
       server: 1
       workstation: 1

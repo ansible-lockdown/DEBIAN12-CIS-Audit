@@ -5,7 +5,7 @@
 file:
   sshd_ciphers:
     title: 5.1.6 | Ensure sshd Ciphers are configured
-    path: /etc/ssh/sshd_config
+    path: {{ .Vars.deb12cis_sshd_config_file }}
     exists: true
     contents:
     - '/^Ciphers {{ .Vars.deb12cis_sshd_ciphers }}/'

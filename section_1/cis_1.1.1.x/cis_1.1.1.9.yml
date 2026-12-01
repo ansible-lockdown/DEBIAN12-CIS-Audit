@@ -18,7 +18,7 @@ command:
       CISv9_IG1: false
       CISv9_IG2: true
       CISv9_IG3: true
-      NIST900-53R5: CM-7
+      NIST800-53R5: CM-7
   blacklist_usb-storage:
     title: 1.1.1.9 | Ensure usb-storage kernel module is not available | blacklist
     exit-status: 0
@@ -34,6 +34,6 @@ command:
       CISv9_IG1: false
       CISv9_IG2: true
       CISv9_IG3: true
-      NIST900-53R5: CM-7
+      NIST800-53R5: CM-7
   {{ end }}
 {{ end }}

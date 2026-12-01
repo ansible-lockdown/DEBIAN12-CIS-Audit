@@ -1,5 +1,65 @@
 # Debian 12 CIS
 
+## CIS Benchmark v1.1.0
+## December 2026 - QA fixes
+
+- 1.1.1.3: hfs no longer matched by hfsplus
+- 1.1.1.6: checks the overlay module name, /bin/true or /bin/false
+- 1.1.1.9: NIST800-53R5 meta key
+- 1.1.1.10: manual check, modprobe without a module could never pass
+- 1.1.2.x: mount option tests skipped when the partition is not mounted
+- 1.1.2.x: fstab patterns ignore commented lines
+- 1.1.2.1.2 - 1.1.2.1.4: tmp.mount options read from the persistent config
+- 1.1.2.5.1: NIST800-53R5 key
+- 1.6.2, 1.7.2: banner trimmed
+- 2.1.4: masked unit is named.service
+- 2.1.18: nginx-plus checked
+- 2.1.20: skipped on desktop or xwindow_server
+- 2.1.21: skipped on mail servers, ports 25, 465, 587, inet_interfaces from postconf
+- 2.4.1.8: cron.allow group root or crontab
+- 2.4.2.1: at.allow group root or daemon
+- 4.1.1: single firewall test from the benchmark script
+- 5.1.x: sshd file tests read deb12cis_sshd_config_file
+- 5.1.x: commented defaults no longer pass
+- 5.1.4: access test can pass
+- 5.1.7: ClientAlive values anchored
+- 5.1.16: MaxAuthTries anchored
+- 5.1.17: MaxSessions 1 accepted
+- 5.2.2: use_pty list form, !use_pty fails
+- 5.3.3.1.2: unlock_time 0 or 900 and above
+- 5.4.1.5: root checked only with deb12cis_inactivelock_include_root
+- 5.4.2.4: locked root accepted
+- 5.4.3.1: commented nologin line ignored
+- 6.1.2.1.2: pem regexes closed
+- 6.1.3.6, 6.1.3.7: skipped on log servers, rsyslog forward forms accepted
+- 6.2.2.2: keep_logs anchored
+- 6.2.2.4: space_left_action anchored
+- 6.2.3.x: rules file checks use grep -h, auid typos removed
+- 6.2.3.13: b64 delete rule checked
+- 6.2.3.14: apparmor path with or without trailing slash
+- 6.2.3.20: immutable check from the benchmark
+- 7.1.11: benchmark exclusions, sticky bit checked
+- 7.2.3: no temporary files
+- 7.2.9: interactive users from the benchmark shell list
+- level gates and meta follow the Server profile (1.1.1.10, 2.1.20, 2.2.5, 5.4.1.2, 6.3.3 and others)
+- standalone.yml includes 6.1.2.x
+- .gitignore secret patterns
+- 1.5.x, 3.3.x: persistent sysctl values checked as well as running values
+- 1.5.2: ptrace_scope 1, 2 or 3 accepted
+- 3.1.2: wireless driver modules checked as in the benchmark: not loadable, not loaded, deny listed
+- 3.3.1, 3.3.2: skipped when deb12cis_is_router
+- 3.3.x: IPv6 tests skipped when IPv6 is not required, ipv4 forwarding test always present
+- 1.6.4: absent /etc/motd passes, 1.6.4 - 1.6.6 accept 644 or stricter
+- 5.4.1.1 - 5.4.1.3: login.defs values anchored
+- 5.4.1.5: root a separate test, skipped unless deb12cis_inactivelock_include_root
+- 5.4.2.6: benchmark weak umask check, absent files pass
+- 5.4.3.3: benchmark umask script
+- 6.1.3.6: skipped unless deb12cis_remote_log_server
+- 6.1.3.7: imtcp checks in rsyslog.conf and rsyslog.d
+- 6.1.4.1: benchmark log file classes, owner and group checked
+- 6.2.4.1 - 6.2.4.3: whole audit log directory, fail when auditd.conf is missing
+- 7.1.12: files and directories, benchmark mount filter
+
 # 1.1.0 - Initial
 
 ## October 2026 Updates

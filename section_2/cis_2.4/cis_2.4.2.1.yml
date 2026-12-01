@@ -16,11 +16,14 @@ file:
       - AC-3
       - MP-2
   at_allow_users:
-    title: 2.4.2.1| Ensure at is restricted to authorized users
+    title: 2.4.2.1 | Ensure at is restricted to authorized users
     path: /etc/at.allow
     exists: true
     owner: root
-    group: root
+    group:
+      or:
+      - root
+      - daemon
     mode:
       or:
       - "0640"
