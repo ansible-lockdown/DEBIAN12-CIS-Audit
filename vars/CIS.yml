@@ -627,6 +627,8 @@ deb12cis_syslog_type: journald
 deb12cis_system_is_log_server: false
 
 # Log server settings
+# 6.1.3.6 is only tested when rsyslog forwarding is configured
+deb12cis_remote_log_server: false
 deb12cis_remote_log_host: logagg.example.com
 deb12cis_remote_log_port: 514
 deb12cis_remote_log_protocol: tcp

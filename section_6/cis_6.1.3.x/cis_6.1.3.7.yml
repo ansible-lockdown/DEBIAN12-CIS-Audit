@@ -6,14 +6,13 @@ command:
   local_syslog_module:
     title: 6.1.3.7 | Ensure rsyslog is not configured to receive logs from a remote client | module
     skip: {{ .Vars.deb12cis_system_is_log_server }}
-    exec: grep "imtcp" /etc/rsyslog.conf /etc/rsyslog.d/*.conf | grep -Ev ":#|port="
-    exit-status:
-      or:
-      - 0
-      - 1
-      - 2
+    exec: |
+      grep -PHsi -- '^\h*(module\(load="?imtcp"?\)|\$ModLoad\h+imtcp\b)' /etc/rsyslog.conf /etc/rsyslog.d/*.conf | sed 's/^/FAIL: /'
+      echo "scan_done"
+    exit-status: 0
     stdout:
-    - '!/.*/'
+    - '/^scan_done$/'
+    - '!/^FAIL:/'
     meta:
       server: 1
       workstation: 1
@@ -25,16 +24,15 @@ command:
       - AU-12
       - CM-6
   local_syslog_input:
-    title: 6.1.3.7 | Ensure rsyslog is not configured to receive logs from a remote client | server/port
+    title: 6.1.3.7 | Ensure rsyslog is not configured to receive logs from a remote client | input
     skip: {{ .Vars.deb12cis_system_is_log_server }}
-    exec: grep -E "imtcp\" port|InputTCPServerRun" /etc/rsyslog.conf /etc/rsyslog.d/*.conf | grep -v ":#"
-    exit-status:
-      or:
-      - 0
-      - 1
-      - 2
+    exec: |
+      grep -PHsi -- '^\h*(input\(type="?imtcp"?\b|\$InputTCPServerRun\b)' /etc/rsyslog.conf /etc/rsyslog.d/*.conf | sed 's/^/FAIL: /'
+      echo "scan_done"
+    exit-status: 0
     stdout:
-    - '!/.*/'
+    - '/^scan_done$/'
+    - '!/^FAIL:/'
     meta:
       server: 1
       workstation: 1

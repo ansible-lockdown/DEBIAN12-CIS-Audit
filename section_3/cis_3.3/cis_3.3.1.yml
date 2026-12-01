@@ -1,12 +1,13 @@
 ---
+
 {{ if .Vars.deb12cis_level_1 }}
-  {{ if not .Vars.deb12cis_is_router }}
-    {{ if .Vars.deb12cis_rule_3_3_1 }}
+  {{ if .Vars.deb12cis_rule_3_3_1 }}
 kernel-param:
   net.ipv4.ip_forward:
-    title: 3.3.1 | Ensure ip forwarding is disabled | ipv4 live
-    value: '0'
+    title: 3.3.1 | Ensure ip forwarding is disabled | net.ipv4.ip_forward running
+    skip: {{ .Vars.deb12cis_is_router }}
     name: net.ipv4.ip_forward
+    value: '0'
     meta:
       server: 1
       workstation: 1
@@ -18,11 +19,11 @@ kernel-param:
       - CM-6
       - CM-7
       - IA-5
-  {{ if .Vars.deb12cis_ipv6_required }}
   net.ipv6.conf.all.forwarding:
-    title: 3.3.1 | Ensure ip forwarding is disabled | ipv6 live
-    value: '0'
+    title: 3.3.1 | Ensure ip forwarding is disabled | net.ipv6.conf.all.forwarding running
+    skip: {{ or .Vars.deb12cis_is_router (not .Vars.deb12cis_ipv6_required) }}
     name: net.ipv6.conf.all.forwarding
+    value: '0'
     meta:
       server: 1
       workstation: 1
@@ -35,16 +36,16 @@ kernel-param:
       - CM-7
       - IA-5
 command:
-  ip4_forward_conf:
-    title: 3.3.1 | Ensure ip forwarding is disabled | ipv4 conf
-    exec: grep net.ipv4.ip_forward /etc/sysctl.conf /etc/sysctl.d/*.conf /run/sysctl.d/*.conf /usr/local/lib/sysctl.d/*.conf /usr/lib/sysctl.d/*.conf /lib/sysctl.d/*.conf
-    exit-status:
-      or:
-      - 0
-      - 2
+  net_ipv4_ip_forward_conf:
+    title: 3.3.1 | Ensure ip forwarding is disabled | net.ipv4.ip_forward persistent
+    skip: {{ .Vars.deb12cis_is_router }}
+    exec: |
+      l_sysctl="$(readlink -f /lib/systemd/systemd-sysctl)"
+      l_ufwscf="$([ -f /etc/default/ufw ] && awk -F= '/^[[:space:]]*IPT_SYSCTL=/ {print $2}' /etc/default/ufw | tr -d '"' | xargs)"
+      { "$l_sysctl" --cat-config 2>/dev/null; [ -n "$l_ufwscf" ] && cat "$l_ufwscf" 2>/dev/null; } | awk -F= -v p="net.ipv4.ip_forward" '!/^[[:space:]]*[#;]/ && index($0, "=") { k = $1; gsub(/[[:space:]]/, "", k); sub(/^-/, "", k); gsub(/\//, ".", k); if (k == p) { v = $2; gsub(/[[:space:]]/, "", v) } } END { print p "=" v }'
+    exit-status: 0
     stdout:
-    - '/.*:net.ipv4.ip_forward( |)=( |)0/'
-    - '!/.*:net.ipv4.ip_forward( |)=( |)1/'
+    - '/^net\.ipv4\.ip_forward=0$/'
     meta:
       server: 1
       workstation: 1
@@ -56,16 +57,16 @@ command:
       - CM-6
       - CM-7
       - IA-5
-  ip6_forward_conf:
-    title: 3.3.1 | Ensure ip forwarding is disabled | ipv6 conf
-    exec: grep net.ipv6.conf.all.forwarding /etc/sysctl.conf /etc/sysctl.d/*.conf /run/sysctl.d/*.conf /usr/local/lib/sysctl.d/*.conf /usr/lib/sysctl.d/*.conf /lib/sysctl.d/*.conf
-    exit-status:
-      or:
-      - 0
-      - 2
+  net_ipv6_conf_all_forwarding_conf:
+    title: 3.3.1 | Ensure ip forwarding is disabled | net.ipv6.conf.all.forwarding persistent
+    skip: {{ or .Vars.deb12cis_is_router (not .Vars.deb12cis_ipv6_required) }}
+    exec: |
+      l_sysctl="$(readlink -f /lib/systemd/systemd-sysctl)"
+      l_ufwscf="$([ -f /etc/default/ufw ] && awk -F= '/^[[:space:]]*IPT_SYSCTL=/ {print $2}' /etc/default/ufw | tr -d '"' | xargs)"
+      { "$l_sysctl" --cat-config 2>/dev/null; [ -n "$l_ufwscf" ] && cat "$l_ufwscf" 2>/dev/null; } | awk -F= -v p="net.ipv6.conf.all.forwarding" '!/^[[:space:]]*[#;]/ && index($0, "=") { k = $1; gsub(/[[:space:]]/, "", k); sub(/^-/, "", k); gsub(/\//, ".", k); if (k == p) { v = $2; gsub(/[[:space:]]/, "", v) } } END { print p "=" v }'
+    exit-status: 0
     stdout:
-    - '/.*:net.ipv6.conf.all.forwarding( |)=( |)0/'
-    - '!/.*:net.ipv6.conf.all.forwarding( |)=( |)1/'
+    - '/^net\.ipv6\.conf\.all\.forwarding=0$/'
     meta:
       server: 1
       workstation: 1
@@ -77,7 +78,5 @@ command:
       - CM-6
       - CM-7
       - IA-5
-     {{ end }}
-    {{ end }}
   {{ end }}
 {{ end }}

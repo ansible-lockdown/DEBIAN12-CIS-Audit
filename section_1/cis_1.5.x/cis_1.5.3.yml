@@ -2,9 +2,35 @@
 
 {{ if .Vars.deb12cis_level_1 }}
   {{ if .Vars.deb12cis_rule_1_5_3 }}
+kernel-param:
+  fs.suid_dumpable_sysctl:
+    title: 1.5.3 | Ensure core dumps are restricted | fs.suid_dumpable running
+    name: fs.suid_dumpable
+    value: '0'
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 1.5.3
+      NIST800-53R5: CM-6
 command:
+  fs_suid_dumpable_conf:
+    title: 1.5.3 | Ensure core dumps are restricted | fs.suid_dumpable persistent
+    exec: |
+      l_sysctl="$(readlink -f /lib/systemd/systemd-sysctl)"
+      l_ufwscf="$([ -f /etc/default/ufw ] && awk -F= '/^[[:space:]]*IPT_SYSCTL=/ {print $2}' /etc/default/ufw | tr -d '"' | xargs)"
+      { "$l_sysctl" --cat-config 2>/dev/null; [ -n "$l_ufwscf" ] && cat "$l_ufwscf" 2>/dev/null; } | awk -F= -v p="fs.suid_dumpable" '!/^[[:space:]]*[#;]/ && index($0, "=") { k = $1; gsub(/[[:space:]]/, "", k); sub(/^-/, "", k); gsub(/\//, ".", k); if (k == p) { v = $2; gsub(/[[:space:]]/, "", v) } } END { print p "=" v }'
+    exit-status: 0
+    stdout:
+    - '/^fs\.suid_dumpable=0$/'
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 1.5.3
+      NIST800-53R5: CM-6
   system_coredump_conf:
-    title: 1.5.3 | Ensure core dumps are restricted
+    title: 1.5.3 | Ensure core dumps are restricted | limits hard core
     exec: grep -Ps -- '^\h*\*\h+hard\h+core\h+0\b' /etc/security/limits.conf /etc/security/limits.d/*
     exit-status:
       or:
@@ -12,17 +38,6 @@ command:
       - 2
     stdout:
     - '/^\/etc\/security\/limits\.(conf|d\/[^:]+\.conf):\s*\*\s+hard\s+core\s+0(\s|$)/'
-    meta:
-      server: 1
-      workstation: 1
-      CIS_ID:
-      - 1.5.3
-      NIST800-53R5: CM-6
-kernel-param:
-  fs.suid_dumpable_sysctl:
-    title: 1.5.3 | Ensure core dumps are restricted
-    value: '0'
-    name: fs.suid_dumpable
     meta:
       server: 1
       workstation: 1

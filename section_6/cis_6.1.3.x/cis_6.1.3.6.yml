@@ -5,7 +5,7 @@
 command:
   remote_syslog:
     title: 6.1.3.6 | Ensure rsyslog is configured to send logs to a remote log host
-    skip: {{ .Vars.deb12cis_system_is_log_server }}
+    skip: {{ or (not .Vars.deb12cis_remote_log_server) .Vars.deb12cis_system_is_log_server }}
     exec: grep -hEv '^[[:space:]]*(#|$)' /etc/rsyslog.conf /etc/rsyslog.d/*.conf
     exit-status:
       or:

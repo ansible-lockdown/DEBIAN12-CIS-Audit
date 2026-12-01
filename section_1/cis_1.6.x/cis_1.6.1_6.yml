@@ -71,14 +71,14 @@ file:
       - CM-3
       - CM-6
   {{ end }}
+command:
   {{ if .Vars.deb12cis_rule_1_6_4 }}
   motd_perms:
     title: 1.6.4 | Ensure access to /etc/motd is configured
-    path: /etc/motd
-    exists: true
-    mode: "0644"
-    owner: root
-    group: root
+    exec: "if [ -e /etc/motd ]; then stat -Lc '%a %U %G' /etc/motd; else echo absent; fi"
+    exit-status: 0
+    stdout:
+    - '/^(absent|[0246][04][04] root root)$/'
     meta:
       server: 1
       workstation: 1
@@ -91,11 +91,10 @@ file:
   {{ if .Vars.deb12cis_rule_1_6_5 }}
   etc_issue_perms:
     title: 1.6.5 | Ensure access to /etc/issue is configured
-    path: /etc/issue
-    exists: true
-    mode: "0644"
-    owner: root
-    group: root
+    exec: "if [ -e /etc/issue ]; then stat -Lc '%a %U %G' /etc/issue; else echo absent; fi"
+    exit-status: 0
+    stdout:
+    - '/^[0246][04][04] root root$/'
     meta:
       server: 1
       workstation: 1
@@ -108,11 +107,10 @@ file:
   {{ if .Vars.deb12cis_rule_1_6_6 }}
   etc_issue_net_perms:
     title: 1.6.6 | Ensure access to /etc/issue.net is configured
-    path: /etc/issue.net
-    exists: true
-    mode: "0644"
-    owner: root
-    group: root
+    exec: "if [ -e /etc/issue.net ]; then stat -Lc '%a %U %G' /etc/issue.net; else echo absent; fi"
+    exit-status: 0
+    stdout:
+    - '/^[0246][04][04] root root$/'
     meta:
       server: 1
       workstation: 1

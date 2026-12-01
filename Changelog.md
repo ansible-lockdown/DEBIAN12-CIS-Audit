@@ -43,6 +43,20 @@
 - level gates and meta follow the Server profile (1.1.1.10, 2.1.20, 2.2.5, 5.4.1.2, 6.3.3 and others)
 - standalone.yml includes 6.1.2.x
 - .gitignore secret patterns
+- 1.5.x, 3.3.x: persistent sysctl values checked as well as running values
+- 1.5.2: ptrace_scope 1, 2 or 3 accepted
+- 3.3.1, 3.3.2: skipped when deb12cis_is_router
+- 3.3.x: IPv6 tests skipped when IPv6 is not required, ipv4 forwarding test always present
+- 1.6.4: absent /etc/motd passes, 1.6.4 - 1.6.6 accept 644 or stricter
+- 5.4.1.1 - 5.4.1.3: login.defs values anchored
+- 5.4.1.5: root a separate test, skipped unless deb12cis_inactivelock_include_root
+- 5.4.2.6: benchmark weak umask check, absent files pass
+- 5.4.3.3: benchmark umask script
+- 6.1.3.6: skipped unless deb12cis_remote_log_server
+- 6.1.3.7: imtcp checks in rsyslog.conf and rsyslog.d
+- 6.1.4.1: benchmark log file classes, owner and group checked
+- 6.2.4.1 - 6.2.4.3: whole audit log directory, fail when auditd.conf is missing
+- 7.1.12: files and directories, benchmark mount filter
 
 # 1.1.0 - Initial
 
