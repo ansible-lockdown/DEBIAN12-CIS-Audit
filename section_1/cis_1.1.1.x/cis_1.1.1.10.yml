@@ -8,7 +8,7 @@ command:
     exit-status: 0
     exec: "modprobe -n -v usb-storage | grep -E '(usb-storage|install)'"
     stdout:
-    - install /bin/true
+    - '/install \/bin\/(true|false)/'
     meta:
       server: 1
       workstation: 2
@@ -22,9 +22,9 @@ command:
   blacklist_usb-storage:
     title: 1.1.1.10 | Ensure usb-storage kernel module is not available | blacklist
     exit-status: 0
-    exec: grep usb-storage /etc/modprobe.d/*.conf
+    exec: grep -h 'usb[-_]storage' /etc/modprobe.d/*.conf
     stdout:
-      - '/blacklist usb-storage/'
+      - '/^\s*blacklist\s+usb[-_]storage\b/'
     meta:
       server: 1
       workstation: 2

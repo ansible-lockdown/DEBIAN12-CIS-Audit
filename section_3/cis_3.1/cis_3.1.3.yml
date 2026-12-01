@@ -1,12 +1,13 @@
 ---
 
-{{ if .Vars.deb12cis_level_1 }}
+{{ if or (and (eq .Vars.system_type "Server") .Vars.deb12cis_level_1) (and (eq .Vars.system_type "Workstation") .Vars.deb12cis_level_2) }}
   {{ if .Vars.deb12cis_rule_3_1_3 }}
-    {{ if not .Vars.deb12cis_bluetooth_service }}
-      {{ if not .Vars.deb12cis_bluetooth_mask }}
+    {{ if not .Vars.deb12cis_bluetooth_mask }}
 package:
   bluetooth_pkg:
     title: 3.1.3 | Ensure bluetooth services are not in use | pkg removed
+    skip: {{ .Vars.deb12cis_bluetooth_service }}
+    skip-reason: bluetooth is required, deb12cis_bluetooth_service is true
     name: bluez
     installed: false
     meta:
@@ -16,15 +17,16 @@ package:
       - 3.1.3
       NIST800-53R5:
       - CM-7
-      {{ end }}
-      {{ if .Vars.deb12cis_bluetooth_mask }}
-file:
+    {{ end }}
+    {{ if .Vars.deb12cis_bluetooth_mask }}
+service:
   bluetooth_service_masked:
-    title: 3.1.3 | Ensure bluetooth services are not in use | masked
-    path: /etc/systemd/system/bluetooth.service
-    exists: true
-    filetype: symlink
-    linked-to: /dev/null
+    title: 3.1.3 | Ensure bluetooth services are not in use | bluetooth.service masked
+    skip: {{ .Vars.deb12cis_bluetooth_service }}
+    skip-reason: bluetooth is required, deb12cis_bluetooth_service is true
+    name: bluetooth.service
+    masked: true
+    running: false
     meta:
       server: 1
       workstation: 2
@@ -32,7 +34,6 @@ file:
       - 3.1.3
       NIST800-53R5:
       - CM-7
-      {{ end }}
     {{ end }}
   {{ end }}
 {{ end }}

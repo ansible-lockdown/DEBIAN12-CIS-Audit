@@ -5,11 +5,17 @@
 command:
   umask_profile_scripts:
     title: 5.4.3.3 | Ensure default user umask is configured
-    exec: 'grep -i "^\s*umask" /etc/profile /etc/profile.d/*.sh /etc/login.defs | cut -d ":" -f 2'
+    exec: |
+      l_good='^\h*umask\h+(0{0,2}[0-7]?[2367]7|u=[rwx]{0,3},g=[rx]{0,2},o=)(\h*[#;].*)?\h*$'
+      l_weak='^\h*umask\h+(?!(0{0,2}[0-7]?[2367]7|u=[rwx]{0,3},g=[rx]{0,2},o=)(\h|#|;|$)|-)\S+'
+      if grep -Psiq -- "$l_good" /etc/profile.d/*.sh; then echo "PASS: umask set in /etc/profile.d"; else echo "FAIL: no umask 027 or more restrictive in /etc/profile.d"; fi
+      grep -lPsi -- "$l_weak" /etc/profile.d/*.sh | sed 's/^/FAIL: weak umask in /'
+      if grep -Psiq -- '^\h*UMASK\h+(0{0,2}[0-7]?[2367]7|u=[rwx]{0,3},g=[rx]{0,2},o=)(\h*#.*)?\h*$' /etc/login.defs; then echo "PASS: UMASK set in /etc/login.defs"; else echo "FAIL: UMASK not 027 or more restrictive in /etc/login.defs"; fi
+      echo "scan_done"
     exit-status: 0
     stdout:
-    - '/(?i)umask\s+(0|)0[2-7][7]/'
-    - '!/(?i)umask\s+[7][0-1][0-6]/'
+    - '/^scan_done$/'
+    - '!/^FAIL:/'
     meta:
       server: 1
       workstation: 1

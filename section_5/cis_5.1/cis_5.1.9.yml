@@ -1,21 +1,24 @@
 ---
 
-{{ if .Vars.deb12cis_level_2 }}
+{{ if or (and (eq .Vars.system_type "Server") .Vars.deb12cis_level_2) (and (eq .Vars.system_type "Workstation") .Vars.deb12cis_level_1) }}
   {{ if .Vars.deb12cis_rule_5_1_9 }}
-file:
+command:
   sshd_gssapiauth:
     title: 5.1.9 | Ensure sshd GSSAPIAuthentication is disabled
-    path: /etc/ssh/sshd_config
-    exists: true
-    contents:
-    - 'GSSAPIAuthentication no'
-    - '!/^GSSAPIAuthentication yes/'
+    exec: sshd -T 2>/dev/null | grep -i '^gssapiauthentication '
+    exit-status: 0
+    stdout:
+    - '/(?i)^gssapiauthentication\s+no$/'
     meta:
       server: 2
       workstation: 1
       CIS_ID:
       - 5.1.9
       NIST800-53R5:
+      - CM-1
+      - CM-2
+      - CM-6
       - CM-7
+      - IA-5
   {{ end }}
 {{ end }}

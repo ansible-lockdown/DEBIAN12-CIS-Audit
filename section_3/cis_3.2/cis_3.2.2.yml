@@ -18,12 +18,11 @@ command:
       NIST800-53R5:
       - CM-7
       - SI-4
-  lsmod_can:
-    title: 3.2.2 | Ensure can kernel module is not available | running can
-    exit-status: 1
-    exec: 'lsmod | grep -E "^can[[:space:]]"'
-    stdout:
-    - '!/./'
+file:
+  sys_module_can:
+    title: 3.2.2 | Ensure can kernel module is not available | can not loaded
+    path: /sys/module/can
+    exists: false
     meta:
       server: 1
       workstation: 1

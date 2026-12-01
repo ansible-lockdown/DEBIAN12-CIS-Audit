@@ -1,11 +1,12 @@
 ---
 
-{{ if .Vars.deb12cis_desktop_required }}
-  {{ if .Vars.deb12cis_level_1 }}
-    {{ if .Vars.deb12cis_rule_1_7_1 }}
+{{ if .Vars.deb12cis_level_1 }}
+  {{ if .Vars.deb12cis_rule_1_7_1 }}
 file:
   /etc/dconf/profile/gdm:
     title: 1.7.1 | Ensure GDM login banner is configured | gdm profile
+    skip: {{ if .Vars.deb12cis_desktop_required }}false{{ else }}true{{ end }}
+    skip-reason: deb12cis_desktop_required is false, no GNOME desktop on this host
     exists: true
     contents:
     - '/^user-db:user$/'
@@ -19,12 +20,14 @@ file:
 command:
   gdm_banner_msg:
     title: 1.7.1 | Ensure GDM login banner is configured | banner settings
+    skip: {{ if .Vars.deb12cis_desktop_required }}false{{ else }}true{{ end }}
+    skip-reason: deb12cis_desktop_required is false, no GNOME desktop on this host
     exec: cat /etc/dconf/db/gdm.d/* 2>/dev/null | grep -E '^\s*banner-message-(enable|text)\s*='
     exit-status: 0
     stdout:
     - '/^banner-message-enable=true$/'
     - '!/^\s*banner-message-enable\s*=\s*false/'
-    - "banner-message-text='{{ .Vars.deb12cis_warning_banner }}'"
+    - "banner-message-text='{{ trim .Vars.deb12cis_warning_banner }}'"
     meta:
       server: 1
       workstation: 1
@@ -32,6 +35,8 @@ command:
       - 1.7.1
   gdm_banner_locks:
     title: 1.7.1 | Ensure GDM login banner is configured | locked
+    skip: {{ if .Vars.deb12cis_desktop_required }}false{{ else }}true{{ end }}
+    skip-reason: deb12cis_desktop_required is false, no GNOME desktop on this host
     exec: cat /etc/dconf/db/gdm.d/locks/* 2>/dev/null
     exit-status: 0
     stdout:
@@ -42,6 +47,5 @@ command:
       workstation: 1
       CIS_ID:
       - 1.7.1
-    {{ end }}
   {{ end }}
 {{ end }}

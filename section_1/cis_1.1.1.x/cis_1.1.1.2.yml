@@ -8,7 +8,7 @@ command:
     exit-status: 0
     exec: "modprobe -n -v freevxfs | grep -E '(freevxfs|install)'"
     stdout:
-    - install /bin/true
+    - '/install \/bin\/(true|false)/'
     meta:
       server: 1
       workstation: 1
@@ -17,9 +17,9 @@ command:
   blacklist_freevxfs:
     title: 1.1.1.2 | Ensure freevxfs kernel module is not available | blacklist
     exit-status: 0
-    exec: grep freevxfs /etc/modprobe.d/*.conf
+    exec: grep -h freevxfs /etc/modprobe.d/*.conf
     stdout:
-      - '/blacklist freevxfs/'
+      - '/^\s*blacklist\s+freevxfs\b/'
     meta:
       server: 1
       workstation: 1

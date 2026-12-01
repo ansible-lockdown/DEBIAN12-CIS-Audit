@@ -31,6 +31,9 @@ deb12cis_legacy_boot: false
 
 deb12cis_set_boot_pass: false
 
+# Higher risk changes (e.g. pam-auth-update profiles) only applied when true
+deb12cis_disruption_high: false
+
 # Section 1 is Initial setup (FileSystem Configuration, Configure Software Updates, Filesystem Integrity Checking, Secure Boot Settings,
 # Additional Process Hardening, Mandatory Access Control, Command Line Warning Banners, and GNOME Display Manager)
 # Filesystem kernel modules
@@ -553,7 +556,7 @@ deb12cis_time_sync_tool: "systemd-timesyncd"
 # of the time synchronization mechanism you are using.
 deb12cis_time_pool:
   - name: time.nist.gov
-    options: iburst maxsources 4
+    pool_options: iburst maxsources 4
 
 # The following variable represents a list of of time servers used
 # for configuring chrony and timesyncd
@@ -614,6 +617,9 @@ deb12cis_sshd_deny_groups:
 deb12cis_sshd_client_alive_interval: 15
 deb12cis_sshd_client_alive_count_max: 3
 
+## 5.2.4 users the role leaves with NOPASSWD in sudoers
+deb12cis_sudoers_exclude_nopasswd_list: []
+
 ## 5.2.7 set sugroup if differs from wheel
 deb12cis_sugroup: nosugroup
 
@@ -626,15 +632,23 @@ deb12cis_passwd_complex_option: minclass
 deb12cis_pass_max_days: "365"
 deb12cis_pass_min_days: "1"
 deb12cis_pass_warn_age: "7"
+# 5.4.1.5 root is only checked for INACTIVE when the role was told to lock it
+deb12cis_inactivelock_include_root: false
 # per-user checks are skipped unless the role was told to change existing users
 deb12cis_force_user_maxdays: false
 deb12cis_force_user_mindays: false
 deb12cis_force_user_warnage: false
 
+## 5.4.2.7 system accounts that keep their shell
+deb12cis_system_users_shell: []
+deb12cis_playbook_user: ''
+
 # Section 6
 
 # Control 6.1.x
 
+# 6.3.x AIDE configured by the role
+deb12cis_config_aide: true
 # aide setup via - cron, timer
 deb12cis_aide_scan: cron
 
@@ -649,6 +663,8 @@ deb12cis_syslog_type: journald
 deb12cis_system_is_log_server: false
 
 # Log server settings
+# 6.1.2.5 is only tested when rsyslog forwarding is configured
+deb12cis_remote_log_server: false
 deb12cis_remote_log_host: logagg.example.com
 deb12cis_rsyslog_ca_certificate: /etc/ssl/certs/ca-certificates.crt
 deb12cis_remote_log_port: 514

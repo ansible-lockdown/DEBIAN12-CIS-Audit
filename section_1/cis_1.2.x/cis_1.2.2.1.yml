@@ -1,11 +1,12 @@
 ---
 
 {{ if .Vars.deb12cis_level_1 }}
-  {{ if .Vars.run_heavy_tests }}
-    {{ if .Vars.deb12cis_rule_1_2_2_1 }}
+  {{ if .Vars.deb12cis_rule_1_2_2_1 }}
 command:
   security-updates:
     title: 1.2.2.1 | Ensure updates, patches, and additional security software are installed
+    skip: {{ not .Vars.run_heavy_tests }}
+    skip-reason: package index refresh is disabled (run_heavy_tests is false)
     exit-status: 0
     timeout: {{ .Vars.timeout_ms }}
     exec: LC_ALL=C apt update | tail -1
@@ -17,6 +18,5 @@ command:
       CIS_ID:
       - 1.2.2.1
       NIST800-53R5: SI-2
-    {{ end }}
   {{ end }}
 {{ end }}

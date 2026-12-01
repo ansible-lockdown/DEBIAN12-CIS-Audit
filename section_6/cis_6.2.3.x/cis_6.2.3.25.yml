@@ -5,10 +5,10 @@
 command:
   auditd_setfacl_cnf:
     title: 6.2.3.25 | Ensure successful and unsuccessful attempts to use the setfacl command are collected | config
-    exec: grep setfacl /etc/audit/rules.d/*.rules
+    exec: grep -h setfacl /etc/audit/rules.d/*.rules
     exit-status: 0
     stdout:
-    - '/[^#]-a always,exit -F path=/usr/bin/setfacl -F perm=x -F auid>=1000 -F auid!=(unset|-1|4294967295) -k perm_chng/'
+    - '/^\s*-a always,exit -F path=/usr/bin/setfacl -F perm=x -F auid>=1000 -F auid!=(unset|-1|4294967295) -k perm_chng/'
     meta:
       server: 2
       workstation: 2

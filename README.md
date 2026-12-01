@@ -2,7 +2,7 @@
 
 ## Overview
 
-### Based on CIS Benchmark for Debian 12 LTS Benchmark v2.0.0
+### Based on CIS Debian Linux 12 Benchmark v2.0.0
 
 [Centre For Internet Security]
 
@@ -12,15 +12,14 @@ This is configured in a directory structure level.
 
 ## variables
 
-file: vars/{benchmark_type}.yml
+file: vars/CIS.yml (standalone runs; a role run writes its own vars file from the role defaults)
 
 Please refer to the file for all options and their meanings
 
 The listed variable for every control/benchmark can be turned on/off or section
 
 - Other controls
-  - enable_selinux
-  - run_heavy_tasks
+  - run_heavy_tests (slow filesystem-wide searches, skipped with a reason when false)
 
 - Bespoke options
 
@@ -28,7 +27,8 @@ The listed variable for every control/benchmark can be turned on/off or section
 
 ## Requirements
 
-syver >= 0.13.0 (the audit content uses the goss file format, which syver reads unchanged)
+syver >= 0.20.0 - the continuation of goss. The audit file is syver.yml, using syver discovery and skip-reason so every
+not-applicable test is reported as skipped with its reason. Syver replaces goss as it is a signed fork that is regularly updated.
 root privileges
 
 ## Branches
@@ -38,11 +38,14 @@ If running as part of the ansible playbook, this will pull in the relevant branc
 - e.g. v2.0.0 will pull in branch benchmark_v2.0.0
 
 Devel is normally the latest benchmark version, so maybe different from the version of benchmark you wish to test.
-Details will show in the README as part of the remedation as to the benchmark for the version it is written for.
+Details will show in the README as part of the remediation as to the benchmark for the version it is written for.
 
 ## Usage
 
-Fot the latest information on audit and how it can be used please visit
+For the latest information on audit and how it can be used please visit
+
+`run_audit.sh` runs syver against `syver.yml`; `-w` sets the system type to Workstation (default Server).
+
 
 [Read the Docs - Audit]
 
@@ -56,7 +59,7 @@ Ability to add your own requirements is available in several sections
 
 [Enterprise Support]
 
-[MindPoint Group]
+[MindPoint Group - A Quantum Sky Company]
 
 ## Contributing
 
@@ -84,6 +87,6 @@ README Links
 
 [Syver]: https://github.com/krameff/syver
 
-[MindPoint Group]: https://mindpointgroup.com/cybersecurity-consulting/automate/baseline-modernization#GH_LockdownReadMe
+[MindPoint Group - A Quantum Sky Company]: https://mindpointgroup.com/cybersecurity-consulting/automate/baseline-modernization#GH_LockdownReadMe
 [Discord Community Discussions]: https://www.lockdownenterprise.com/discord
 [Enterprise Support]: https://lockdownenterprise.com#GH_LockdownReadMe

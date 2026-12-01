@@ -5,9 +5,10 @@
 command:
   sshd_listenaddress:
     title: 5.1.24 | Ensure sshd ListenAddress is configured
-    exec: sshd -T | grep -i '^listenaddress'
+    exec: sshd -T 2>/dev/null | grep -i '^listenaddress '
     exit-status: 0
     stdout:
+    - '/(?i)^listenaddress\s+\S+/'
     {{ if .Vars.deb12cis_sshd_listen_address }}
     - '/(?i)^listenaddress\s+\[?{{ .Vars.deb12cis_sshd_listen_address }}/'
     {{ end }}

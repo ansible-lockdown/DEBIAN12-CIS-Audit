@@ -1,11 +1,12 @@
 ---
 
-{{ if .Vars.deb12cis_level_1 }}
-  {{ if not .Vars.deb12cis_is_router }}
-    {{ if .Vars.deb12cis_rule_3_3_1_1 }}
+{{ if or (and (eq .Vars.system_type "Server") .Vars.deb12cis_level_2) (and (eq .Vars.system_type "Workstation") .Vars.deb12cis_level_1) }}
+  {{ if .Vars.deb12cis_rule_3_3_1_1 }}
 kernel-param:
   net.ipv4.ip_forward:
     title: 3.3.1.1 | Ensure net.ipv4.ip_forward is configured | running
+    skip: {{ .Vars.deb12cis_is_router }}
+    skip-reason: deb12cis_is_router is true
     value: '0'
     meta:
       server: 2
@@ -20,11 +21,16 @@ kernel-param:
       - IA-5
 command:
   sysctl_conf_net_ipv4_ip_forward:
-    title: 3.3.1.1 | Ensure net.ipv4.ip_forward is configured | systemd-sysctl effective config
-    exec: '/lib/systemd/systemd-sysctl --cat-config | grep -E "^[[:space:]]*-?net[./]ipv4[./]ip_forward[[:space:]]*=" | tail -n 1'
+    title: 3.3.1.1 | Ensure net.ipv4.ip_forward is configured | persistent
+    skip: {{ .Vars.deb12cis_is_router }}
+    skip-reason: deb12cis_is_router is true
+    exec: |
+      l_sysctl="$(readlink -f /lib/systemd/systemd-sysctl)"
+      l_ufwscf="$([ -f /etc/default/ufw ] && awk -F= '/^[[:space:]]*IPT_SYSCTL=/ {print $2}' /etc/default/ufw | tr -d '"' | xargs)"
+      { "$l_sysctl" --cat-config 2>/dev/null; [ -n "$l_ufwscf" ] && cat "$l_ufwscf" 2>/dev/null; } | awk -F= -v p="net.ipv4.ip_forward" '!/^[[:space:]]*[#;]/ && index($0, "=") { k = $1; gsub(/[[:space:]]/, "", k); sub(/^-/, "", k); gsub(/\//, ".", k); if (k == p) { v = $2; gsub(/[[:space:]]/, "", v) } } END { print p "=" v }'
     exit-status: 0
     stdout:
-    - '/^\s*-?net[./]ipv4[./]ip_forward\s*=\s*0\s*$/'
+    - '/^net\.ipv4\.ip_forward=0$/'
     meta:
       server: 2
       workstation: 1
@@ -36,6 +42,5 @@ command:
       - CM-6
       - CM-7
       - IA-5
-    {{ end }}
   {{ end }}
 {{ end }}

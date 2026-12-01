@@ -6,6 +6,7 @@
 service:
   chronyd:
     title: 2.3.3.3 | Ensure chrony is enabled and running
+    name: chrony.service
     enabled: true
     running: true
     meta:

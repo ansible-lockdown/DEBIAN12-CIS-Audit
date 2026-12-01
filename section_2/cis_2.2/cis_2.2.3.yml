@@ -1,13 +1,14 @@
 ---
 
 {{ if .Vars.deb12cis_level_1 }}
-  {{ if not .Vars.deb12cis_talk_client }}
-    {{ if .Vars.deb12cis_rule_2_2_3 }}
+  {{ if .Vars.deb12cis_rule_2_2_3 }}
 package:
-  talk_client:
+  talk:
     title: 2.2.3 | Ensure talk client is not installed
-    installed: false
+    skip: {{ .Vars.deb12cis_talk_client }}
+    skip-reason: the talk client is required, deb12cis_talk_client is true
     name: talk
+    installed: false
     meta:
       server: 1
       workstation: 1
@@ -15,6 +16,5 @@ package:
       - 2.2.3
       NIST800-53R5:
       - CM-7
-    {{ end }}
   {{ end }}
 {{ end }}

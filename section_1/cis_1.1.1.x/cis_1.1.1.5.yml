@@ -8,7 +8,7 @@ command:
     exit-status: 0
     exec: "modprobe -n -v jffs2 | grep -E '(jffs2|install)'"
     stdout:
-    - install /bin/true
+    - '/install \/bin\/(true|false)/'
     meta:
       server: 1
       workstation: 1
@@ -17,9 +17,9 @@ command:
   blacklist_jffs2:
     title: 1.1.1.5 | Ensure jffs2 kernel module is not available | blacklist
     exit-status: 0
-    exec: grep jffs2 /etc/modprobe.d/*.conf
+    exec: grep -h jffs2 /etc/modprobe.d/*.conf
     stdout:
-      - '/blacklist jffs2/'
+      - '/^\s*blacklist\s+jffs2\b/'
     meta:
       server: 1
       workstation: 1

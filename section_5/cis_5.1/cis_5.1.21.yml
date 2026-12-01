@@ -2,14 +2,13 @@
 
 {{ if .Vars.deb12cis_level_1 }}
   {{ if .Vars.deb12cis_rule_5_1_21 }}
-file:
+command:
   ssh_userenv:
     title: 5.1.21 | Ensure sshd PermitUserEnvironment is disabled
-    path: /etc/ssh/sshd_config
-    exists: true
-    contents:
-    - '/^(?i)PermitUserEnvironment no/'
-    - '!/^(?i)PermitUserEnvironment yes/'
+    exec: sshd -T 2>/dev/null | grep -i '^permituserenvironment '
+    exit-status: 0
+    stdout:
+    - '/(?i)^permituserenvironment\s+no$/'
     meta:
       server: 1
       workstation: 1

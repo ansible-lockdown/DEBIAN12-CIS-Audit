@@ -2,13 +2,14 @@
 
 {{ if .Vars.deb12cis_level_1 }}
   {{ if .Vars.deb12cis_rule_5_1_6 }}
-file:
+command:
   sshd_ciphers:
     title: 5.1.6 | Ensure sshd Ciphers are configured
-    path: /etc/ssh/sshd_config
-    exists: true
-    contents:
-    - '/^Ciphers {{ .Vars.deb12cis_sshd_ciphers }}/'
+    exec: sshd -T 2>/dev/null | grep -i '^ciphers '
+    exit-status: 0
+    stdout:
+    - '/(?i)^ciphers\s+\S+$/'
+    - '!/(?i)^ciphers\s+([^#\n\r]+,)?((3des|blowfish|cast128|aes(128|192|256))-cbc|arcfour(128|256)?|rijndael-cbc@lysator\.liu\.se)\b/'
     meta:
       server: 1
       workstation: 1

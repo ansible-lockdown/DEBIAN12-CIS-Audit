@@ -8,7 +8,7 @@ command:
     exit-status: 0
     exec: "modprobe -n -v udf | grep -E '(udf|install)'"
     stdout:
-    - install /bin/true
+    - '/install \/bin\/(true|false)/'
     meta:
       server: 2
       workstation: 2
@@ -17,9 +17,9 @@ command:
   blacklist_udf:
     title: 1.1.1.8 | Ensure udf kernel module is not available | blacklist
     exit-status: 0
-    exec: grep udf /etc/modprobe.d/*.conf
+    exec: grep -h udf /etc/modprobe.d/*.conf
     stdout:
-      - '/blacklist udf/'
+      - '/^\s*blacklist\s+udf\b/'
     meta:
       server: 2
       workstation: 2

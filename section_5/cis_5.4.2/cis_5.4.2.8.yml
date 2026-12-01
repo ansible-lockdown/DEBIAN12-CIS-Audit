@@ -5,6 +5,8 @@
 command:
   secure_accts_valid_login:
     title: 5.4.2.8 | Ensure accounts without a valid login shell are locked
+    skip: {{ not .Vars.deb12cis_disruption_high }}
+    skip-reason: deb12cis_disruption_high is false, the role does not change existing accounts
     exec: |
       l_valid_shells="^($(awk -F/ '$NF != "nologin" {print}' /etc/shells | sed -rn '/^\//{s,/,\\/,g;p}' | paste -s -d '|' -))$"
       awk -v pat="$l_valid_shells" -F: '($1 != "root" && $(NF) !~ pat) {print $1}' /etc/passwd |

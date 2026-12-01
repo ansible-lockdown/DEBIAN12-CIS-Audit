@@ -10,7 +10,9 @@ file:
     contents:
     - '!/\\[vrms]/'
     - '!/(?i)\bdebian\b/'
-    - '{{ .Vars.deb12cis_warning_banner }}'
+{{- range splitList "\n" (trim .Vars.deb12cis_warning_banner) }}
+    - {{ toJSON . }}
+{{- end }}
     meta:
       server: 1
       workstation: 1

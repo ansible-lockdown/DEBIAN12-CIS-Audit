@@ -18,12 +18,11 @@ command:
       NIST800-53R5:
       - CM-7
       - SI-4
-  lsmod_atm:
-    title: 3.2.1 | Ensure atm kernel module is not available | running atm
-    exit-status: 1
-    exec: 'lsmod | grep -E "^atm[[:space:]]"'
-    stdout:
-    - '!/./'
+file:
+  sys_module_atm:
+    title: 3.2.1 | Ensure atm kernel module is not available | atm not loaded
+    path: /sys/module/atm
+    exists: false
     meta:
       server: 1
       workstation: 1

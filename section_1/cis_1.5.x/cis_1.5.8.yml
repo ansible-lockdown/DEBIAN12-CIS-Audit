@@ -2,29 +2,30 @@
 
 {{ if .Vars.deb12cis_level_1 }}
   {{ if .Vars.deb12cis_rule_1_5_8 }}
-command:
-  kernel_kptr_restrict_running:
+kernel-param:
+  kernel_kptr_restrict:
     title: 1.5.8 | Ensure kernel.kptr_restrict is configured | running
-    exit-status: 0
-    exec: sysctl -n kernel.kptr_restrict
-    stdout:
-    - '/^[12]$/'
+    name: kernel.kptr_restrict
+    value:
+      or:
+      - '1'
+      - '2'
     meta:
       server: 1
       workstation: 1
       CIS_ID:
       - 1.5.8
       NIST800-53R5: CM-6
+command:
   kernel_kptr_restrict_conf:
-    title: 1.5.8 | Ensure kernel.kptr_restrict is configured | conf
-    exit-status:
-      or:
-      - 0
-      - 2
-    exec: 'grep -Hs -E ''^\s*kernel\.kptr_restrict\s*='' /etc/sysctl.conf /etc/sysctl.d/*.conf /run/sysctl.d/*.conf /usr/local/lib/sysctl.d/*.conf /usr/lib/sysctl.d/*.conf'
+    title: 1.5.8 | Ensure kernel.kptr_restrict is configured | persistent
+    exec: |
+      l_sysctl="$(readlink -f /lib/systemd/systemd-sysctl)"
+      l_ufwscf="$([ -f /etc/default/ufw ] && awk -F= '/^[[:space:]]*IPT_SYSCTL=/ {print $2}' /etc/default/ufw | tr -d '"' | xargs)"
+      { "$l_sysctl" --cat-config 2>/dev/null; [ -n "$l_ufwscf" ] && cat "$l_ufwscf" 2>/dev/null; } | awk -F= -v p="kernel.kptr_restrict" '!/^[[:space:]]*[#;]/ && index($0, "=") { k = $1; gsub(/[[:space:]]/, "", k); sub(/^-/, "", k); gsub(/\//, ".", k); if (k == p) { v = $2; gsub(/[[:space:]]/, "", v) } } END { print p "=" v }'
+    exit-status: 0
     stdout:
-    - '/^\/etc\/sysctl\.(conf|d\/[^:]+\.conf):\s*kernel\.kptr_restrict\s*=\s*[12]\s*$/'
-    - '!/:\s*kernel\.kptr_restrict\s*=\s*([^12\s]|[12]\S)/'
+    - '/^kernel\.kptr_restrict=[12]$/'
     meta:
       server: 1
       workstation: 1

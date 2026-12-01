@@ -2,11 +2,12 @@
 
 {{ if .Vars.deb12cis_level_1 }}
   {{ if .Vars.deb12cis_rule_2_1_18 }}
-    {{ if not .Vars.deb12cis_snmp_server }}
-      {{ if not .Vars.deb12cis_snmp_mask }}
+    {{ if not .Vars.deb12cis_snmp_mask }}
 package:
-  snmp_pkg:
-    title: 2.1.18 | Ensure snmp services are not in use | pkg removed
+  snmpd_pkg:
+    title: 2.1.18 | Ensure snmp services are not in use | snmpd pkg removed
+    skip: {{ .Vars.deb12cis_snmp_server }}
+    skip-reason: the SNMP service is required, deb12cis_snmp_server is true
     name: snmpd
     installed: false
     meta:
@@ -16,15 +17,16 @@ package:
       - 2.1.18
       NIST800-53R5:
       - CM-7
-      {{ end }}
-      {{ if .Vars.deb12cis_snmp_mask }}
-file:
-  snmp_service_masked:
-    title: 2.1.18 | Ensure snmp services are not in use | masked
-    path: /etc/systemd/system/snmpd.service
-    exists: true
-    filetype: symlink
-    linked-to: /dev/null
+    {{ end }}
+    {{ if .Vars.deb12cis_snmp_mask }}
+service:
+  snmpd_service_masked:
+    title: 2.1.18 | Ensure snmp services are not in use | snmpd.service masked
+    skip: {{ .Vars.deb12cis_snmp_server }}
+    skip-reason: the SNMP service is required, deb12cis_snmp_server is true
+    name: snmpd.service
+    masked: true
+    running: false
     meta:
       server: 1
       workstation: 1
@@ -32,7 +34,6 @@ file:
       - 2.1.18
       NIST800-53R5:
       - CM-7
-      {{ end }}
     {{ end }}
   {{ end }}
 {{ end }}

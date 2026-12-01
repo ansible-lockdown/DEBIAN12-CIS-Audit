@@ -2,13 +2,14 @@
 
 {{ if .Vars.deb12cis_level_1 }}
   {{ if .Vars.deb12cis_rule_6_1_2_7 }}
-command:
+file:
   rsyslog_logrotate:
-    title: 6.1.2.7 | Ensure logrotate is configured | Manual Check
-    exec: echo "Manual | please check file rotaton matches site policy - logrotate"
-    exit-status: 0
-    stdout:
-    - '!/^Manual/'
+    title: 6.1.2.7 | Ensure logrotate is configured
+    path: /etc/logrotate.conf
+    exists: true
+    contents:
+    - '/^\s*(daily|weekly|monthly|yearly)\s*$/'
+    - '/^\s*rotate\s+\d+/'
     meta:
       server: 1
       workstation: 1

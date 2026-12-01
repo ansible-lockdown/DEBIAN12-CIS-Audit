@@ -1,13 +1,14 @@
 ---
 
 {{ if .Vars.deb12cis_level_1 }}
-  {{ if not .Vars.deb12cis_ftp_client }}
-    {{ if .Vars.deb12cis_rule_2_2_6 }}
+  {{ if .Vars.deb12cis_rule_2_2_6 }}
 package:
   ftp_client:
-    title: 2.2.6 | Ensure ftp client is not installed
-    installed: false
+    title: 2.2.6 | Ensure ftp client is not installed | ftp
+    skip: {{ .Vars.deb12cis_ftp_client }}
+    skip-reason: the FTP client is required, deb12cis_ftp_client is true
     name: ftp
+    installed: false
     meta:
       server: 1
       workstation: 1
@@ -18,8 +19,10 @@ package:
       - CM-11
   tnftp_client:
     title: 2.2.6 | Ensure ftp client is not installed | tnftp
-    installed: false
+    skip: {{ .Vars.deb12cis_ftp_client }}
+    skip-reason: the FTP client is required, deb12cis_ftp_client is true
     name: tnftp
+    installed: false
     meta:
       server: 1
       workstation: 1
@@ -28,6 +31,5 @@ package:
       NIST800-53R5:
       - CM-7
       - CM-11
-    {{ end }}
   {{ end }}
 {{ end }}

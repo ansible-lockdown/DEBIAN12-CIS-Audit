@@ -1,11 +1,12 @@
 ---
 
-{{ if .Vars.deb12cis_desktop_required }}
-  {{ if .Vars.deb12cis_level_1 }}
-    {{ if .Vars.deb12cis_rule_1_7_2 }}
+{{ if .Vars.deb12cis_level_1 }}
+  {{ if .Vars.deb12cis_rule_1_7_2 }}
 command:
   gdm_last_login:
     title: 1.7.2 | Ensure GDM disable-user-list is configured | gdm profile
+    skip: {{ if .Vars.deb12cis_desktop_required }}false{{ else }}true{{ end }}
+    skip-reason: deb12cis_desktop_required is false, no GNOME desktop on this host
     exec: cat /etc/dconf/profile/gdm
     exit-status: 0
     stdout:
@@ -19,6 +20,8 @@ command:
       - 1.7.2
   gdm_disable_user:
     title: 1.7.2 | Ensure GDM disable-user-list is configured | disable-user-list setting
+    skip: {{ if .Vars.deb12cis_desktop_required }}false{{ else }}true{{ end }}
+    skip-reason: deb12cis_desktop_required is false, no GNOME desktop on this host
     exec: cat /etc/dconf/db/gdm.d/* 2>/dev/null | grep -E '^\s*disable-user-list\s*='
     exit-status: 0
     stdout:
@@ -31,6 +34,8 @@ command:
       - 1.7.2
   gdm_disable_user_list_locks:
     title: 1.7.2 | Ensure GDM disable-user-list is configured | locked
+    skip: {{ if .Vars.deb12cis_desktop_required }}false{{ else }}true{{ end }}
+    skip-reason: deb12cis_desktop_required is false, no GNOME desktop on this host
     exec: cat /etc/dconf/db/gdm.d/locks/* 2>/dev/null
     exit-status: 0
     stdout:
@@ -40,6 +45,5 @@ command:
       workstation: 1
       CIS_ID:
       - 1.7.2
-    {{ end }}
   {{ end }}
 {{ end }}

@@ -2,11 +2,12 @@
 
 {{ if .Vars.deb12cis_level_1 }}
   {{ if .Vars.deb12cis_rule_2_1_9 }}
-    {{ if not .Vars.deb12cis_dnsmasq_server }}
-      {{ if not .Vars.deb12cis_dnsmasq_mask }}
+    {{ if not .Vars.deb12cis_dnsmasq_mask }}
 package:
   dnsmasq_pkg:
-    title: 2.1.9 | Ensure dnsmasq services are not in use | pkg removed
+    title: 2.1.9 | Ensure dnsmasq services are not in use | dnsmasq pkg removed
+    skip: {{ .Vars.deb12cis_dnsmasq_server }}
+    skip-reason: dnsmasq is required, deb12cis_dnsmasq_server is true
     name: dnsmasq
     installed: false
     meta:
@@ -16,15 +17,16 @@ package:
       - 2.1.9
       NIST800-53R5:
       - CM-7
-      {{ end }}
-      {{ if .Vars.deb12cis_dnsmasq_mask }}
-file:
+    {{ end }}
+    {{ if .Vars.deb12cis_dnsmasq_mask }}
+service:
   dnsmasq_service_masked:
-    title: 2.1.9 | Ensure dnsmasq services are not in use | masked
-    path: /etc/systemd/system/dnsmasq.service
-    exists: true
-    filetype: symlink
-    linked-to: /dev/null
+    title: 2.1.9 | Ensure dnsmasq services are not in use | dnsmasq.service masked
+    skip: {{ or .Vars.deb12cis_dnsmasq_server (not .Discovered.dnsmasq_installed) }}
+    skip-reason: dnsmasq is required (deb12cis_dnsmasq_server is true), or dnsmasq is not installed
+    name: dnsmasq.service
+    masked: true
+    running: false
     meta:
       server: 1
       workstation: 1
@@ -32,7 +34,6 @@ file:
       - 2.1.9
       NIST800-53R5:
       - CM-7
-      {{ end }}
     {{ end }}
   {{ end }}
 {{ end }}

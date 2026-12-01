@@ -1,8 +1,7 @@
 ---
 
-{{ if .Vars.deb12cis_desktop_required }}
-  {{ if .Vars.deb12cis_level_1 }}
-    {{ if .Vars.deb12cis_rule_1_7_6 }}
+{{ if .Vars.deb12cis_level_1 }}
+  {{ if .Vars.deb12cis_rule_1_7_6 }}
 command:
   gdm_xdmcp_disabled:
     title: 1.7.6 | Ensure XDMCP is not enabled
@@ -17,6 +16,5 @@ command:
       workstation: 1
       CIS_ID:
       - 1.7.6
-    {{ end }}
   {{ end }}
 {{ end }}

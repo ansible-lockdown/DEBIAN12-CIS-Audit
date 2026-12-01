@@ -5,7 +5,7 @@
 command:
   inactive_passwd:
     title: 5.4.1.5 | Ensure inactive password lock is configured
-    exec: useradd -D | grep INACTIVE
+    exec: useradd -D | grep '^INACTIVE='
     exit-status: 0
     stdout:
     - '/^INACTIVE=([0-9]|[1-3][0-9]|4[0-5])$/'
@@ -16,9 +16,26 @@ command:
       - 5.4.1.5
       NIST800-53R5: NA
   inactive_users:
-    title: 5.4.1.5 | Ensure inactive password lock is configured
+    title: 5.4.1.5 | Ensure inactive password lock is configured | users
     exec: |
-      awk -F: '($2~/^\$.+\$/) {if($7 == "" || $7 > 45 || $7 < 0) print "FAIL: " $1 " INACTIVE: " $7}' /etc/shadow
+      awk -F: '($2 ~ /^\$.+\$/) && ($1 != "root") {if($7 == "" || $7 > 45 || $7 < 0) print "FAIL: " $1 " INACTIVE: " $7}' /etc/shadow
+      echo "scan_done"
+    exit-status: 0
+    stdout:
+    - '/^scan_done$/'
+    - '!/^FAIL:/'
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 5.4.1.5
+      NIST800-53R5: NA
+  inactive_root:
+    title: 5.4.1.5 | Ensure inactive password lock is configured | root
+    skip: {{ not .Vars.deb12cis_inactivelock_include_root }}
+    skip-reason: deb12cis_inactivelock_include_root is false, the role does not set INACTIVE on root
+    exec: |
+      awk -F: '($2 ~ /^\$.+\$/) && ($1 == "root") {if($7 == "" || $7 > 45 || $7 < 0) print "FAIL: " $1 " INACTIVE: " $7}' /etc/shadow
       echo "scan_done"
     exit-status: 0
     stdout:

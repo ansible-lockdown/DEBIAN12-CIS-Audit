@@ -2,14 +2,13 @@
 
 {{ if .Vars.deb12cis_level_1 }}
   {{ if .Vars.deb12cis_rule_1_6_8 }}
-file:
+command:
   etc_issue_net_perms:
     title: 1.6.8 | Ensure access to /etc/issue.net is configured
-    path: /etc/issue.net
-    exists: true
-    mode: "0644"
-    owner: root
-    group: root
+    exec: "if [ -e /etc/issue.net ]; then stat -Lc '%a %U %G' /etc/issue.net; else echo absent; fi"
+    exit-status: 0
+    stdout:
+    - '/^[0246][04][04] root root$/'
     meta:
       server: 1
       workstation: 1

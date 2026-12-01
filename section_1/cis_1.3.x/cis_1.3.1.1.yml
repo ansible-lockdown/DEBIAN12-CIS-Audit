@@ -1,11 +1,12 @@
 ---
 
-{{ if not .Vars.deb12cis_apparmor_disable }}
-  {{ if .Vars.deb12cis_level_1 }}
-    {{ if  .Vars.deb12cis_rule_1_3_1_1 }}
+{{ if .Vars.deb12cis_level_1 }}
+  {{ if .Vars.deb12cis_rule_1_3_1_1 }}
 package:
   apparmor:
-    title: 1.3.1.1 | Ensure apparmor packages are installed
+    title: 1.3.1.1 | Ensure apparmor packages are installed | apparmor
+    skip: {{ if .Vars.deb12cis_apparmor_disable }}true{{ else }}false{{ end }}
+    skip-reason: deb12cis_apparmor_disable is true
     installed: true
     name: apparmor
     meta:
@@ -15,6 +16,18 @@ package:
       - 1.3.1.1
       NIST800-53R5:
       - AC-3
-    {{ end }}
+  apparmor-utils:
+    title: 1.3.1.1 | Ensure apparmor packages are installed | apparmor-utils
+    skip: {{ if .Vars.deb12cis_apparmor_disable }}true{{ else }}false{{ end }}
+    skip-reason: deb12cis_apparmor_disable is true
+    installed: true
+    name: apparmor-utils
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 1.3.1.1
+      NIST800-53R5:
+      - AC-3
   {{ end }}
 {{ end }}

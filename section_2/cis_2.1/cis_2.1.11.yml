@@ -2,11 +2,12 @@
 
 {{ if .Vars.deb12cis_level_1 }}
   {{ if .Vars.deb12cis_rule_2_1_11 }}
-    {{ if not .Vars.deb12cis_message_server }}
-      {{ if not .Vars.deb12cis_message_mask }}
+    {{ if not .Vars.deb12cis_message_mask }}
 package:
   dovecot_imapd_pkg:
-    title: 2.1.11 | Ensure message access server services are not in use | pkg removed
+    title: 2.1.11 | Ensure message access server services are not in use | dovecot-imapd pkg removed
+    skip: {{ .Vars.deb12cis_message_server }}
+    skip-reason: the message access server is required, deb12cis_message_server is true
     name: dovecot-imapd
     installed: false
     meta:
@@ -17,7 +18,9 @@ package:
       NIST800-53R5:
       - CM-7
   dovecot_pop3d_pkg:
-    title: 2.1.11 | Ensure message access server services are not in use | pkg removed
+    title: 2.1.11 | Ensure message access server services are not in use | dovecot-pop3d pkg removed
+    skip: {{ .Vars.deb12cis_message_server }}
+    skip-reason: the message access server is required, deb12cis_message_server is true
     name: dovecot-pop3d
     installed: false
     meta:
@@ -27,41 +30,16 @@ package:
       - 2.1.11
       NIST800-53R5:
       - CM-7
-      {{ end }}
-      {{ if .Vars.deb12cis_message_mask }}
-file:
-  dovecot_service_masked:
-    title: 2.1.11 | Ensure message access server services are not in use | masked
-    path: /etc/systemd/system/dovecot.service
-    exists: true
-    filetype: symlink
-    linked-to: /dev/null
-    meta:
-      server: 1
-      workstation: 1
-      CIS_ID:
-      - 2.1.11
-      NIST800-53R5:
-      - CM-7
-  dovecot_masked:
-    title: 2.1.11 | Ensure message access server services are not in use | masked
-    path: /etc/systemd/system/dovecot.service
-    exists: true
-    filetype: symlink
-    linked-to: /dev/null
-    meta:
-      server: 1
-      workstation: 1
-      CIS_ID:
-      - 2.1.11
-      NIST800-53R5:
-      - CM-7
+    {{ end }}
+    {{ if .Vars.deb12cis_message_mask }}
+service:
   dovecot_socket_masked:
-    title: 2.1.11 | Ensure message access server services are not in use | masked
-    path: /etc/systemd/system/dovecot.socket
-    exists: true
-    filetype: symlink
-    linked-to: /dev/null
+    title: 2.1.11 | Ensure message access server services are not in use | dovecot.socket masked
+    skip: {{ .Vars.deb12cis_message_server }}
+    skip-reason: the message access server is required, deb12cis_message_server is true
+    name: dovecot.socket
+    masked: true
+    running: false
     meta:
       server: 1
       workstation: 1
@@ -69,7 +47,20 @@ file:
       - 2.1.11
       NIST800-53R5:
       - CM-7
-      {{ end }}
+  dovecot_service_masked:
+    title: 2.1.11 | Ensure message access server services are not in use | dovecot.service masked
+    skip: {{ .Vars.deb12cis_message_server }}
+    skip-reason: the message access server is required, deb12cis_message_server is true
+    name: dovecot.service
+    masked: true
+    running: false
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 2.1.11
+      NIST800-53R5:
+      - CM-7
     {{ end }}
   {{ end }}
 {{ end }}

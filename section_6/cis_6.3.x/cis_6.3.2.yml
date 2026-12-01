@@ -6,6 +6,8 @@
 command:
   aide_cron:
     title: 6.3.2 | Ensure filesystem integrity is regularly checked | cron
+    skip: {{ not .Vars.deb12cis_config_aide }}
+    skip-reason: deb12cis_config_aide is false
     exec: |
       grep -Prs '^([^#\n\r]+\h+)?(\/usr\/s?bin\/|^\h*)aide(\.wrapper)?\h+([^#\n\r]+\h+)?(--(check|update)|\$AIDEARGS)\b' /etc/cron.* /etc/crontab /var/spool/cron/
     exit-status:
@@ -26,6 +28,8 @@ command:
 service:
   dailyaidecheck.timer:
     title: 6.3.2 | Ensure filesystem integrity is regularly checked | timer
+    skip: {{ not .Vars.deb12cis_config_aide }}
+    skip-reason: deb12cis_config_aide is false
     enabled: true
     running: true
     meta:
@@ -38,6 +42,8 @@ service:
 command:
   dailyaidecheck_service:
     title: 6.3.2 | Ensure filesystem integrity is regularly checked | service
+    skip: {{ not .Vars.deb12cis_config_aide }}
+    skip-reason: deb12cis_config_aide is false
     exec: systemctl is-enabled dailyaidecheck.service
     exit-status: 0
     stdout:

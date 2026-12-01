@@ -1,11 +1,12 @@
 ---
 
-{{ if .Vars.deb12cis_desktop_required }}
-  {{ if .Vars.deb12cis_level_1 }}
-    {{ if .Vars.deb12cis_rule_1_7_5 }}
+{{ if .Vars.deb12cis_level_1 }}
+  {{ if .Vars.deb12cis_rule_1_7_5 }}
 file:
   00-media-autorun:
     title: 1.7.5 | Ensure GDM autorun-never is configured
+    skip: {{ if .Vars.deb12cis_desktop_required }}false{{ else }}true{{ end }}
+    skip-reason: deb12cis_desktop_required is false, no GNOME desktop on this host
     path: /etc/dconf/db/{{ .Vars.deb12cis_dconf_db_name }}.d/00-media-autorun
     exists: true
     contents:
@@ -20,6 +21,8 @@ file:
 command:
   gdm_autorun_locks:
     title: 1.7.5 | Ensure GDM autorun-never is configured | locked
+    skip: {{ if .Vars.deb12cis_desktop_required }}false{{ else }}true{{ end }}
+    skip-reason: deb12cis_desktop_required is false, no GNOME desktop on this host
     exec: cat /etc/dconf/db/{{ .Vars.deb12cis_dconf_db_name }}.d/locks/* 2>/dev/null
     exit-status: 0
     stdout:
@@ -29,6 +32,5 @@ command:
       workstation: 1
       CIS_ID:
       - 1.7.5
-    {{ end }}
   {{ end }}
 {{ end }}

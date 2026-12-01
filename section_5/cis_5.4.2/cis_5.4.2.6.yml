@@ -6,12 +6,12 @@ command:
   root_umask_bash_profile:
     title: 5.4.2.6 | Ensure root user umask is configured
     exec: |
-      grep -Psi -- '^\h*umask\h+((\d{1,2}(\d[^7]|[^2-7]\d)\b)|(u=[rwx]{1,3},)?(((g=[rx]?[rx]?w[rx]?[rx]?\b)(,o=[rwx]{1,3})?)|((g=[wrx]{1,3},)?o=[wrx]{1,3}\b)))' /root/.profile /root/.bashrc
+      grep -HPsi -- '^\h*umask\h+(?!(0{0,2}[0-7]?[2367]7|u=[rwx]{0,3},g=[rx]{0,2},o=)(\h|#|;|$)|-)\S+' /root/.profile /root/.bashrc | sed 's/^/FAIL: /'
       echo "scan_done"
     exit-status: 0
     stdout:
     - '/^scan_done$/'
-    - '!/umask/'
+    - '!/^FAIL:/'
     meta:
       server: 1
       workstation: 1

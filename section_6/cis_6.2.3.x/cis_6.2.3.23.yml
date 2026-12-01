@@ -6,11 +6,11 @@
 command:
   auditd_MAC_cnf:
     title: 6.2.3.23 | Ensure events that modify the system's Mandatory Access Controls are collected
-    exec: grep MAC-policy /etc/audit/rules.d/*.rules
+    exec: grep -h MAC-policy /etc/audit/rules.d/*.rules
     exit-status: 0
     stdout:
-    - '/.*.rules\:-w /etc/apparmor/ -p wa -k MAC-policy/'
-    - '/.*.rules\:-w /etc/apparmor.d/ -p wa -k MAC-policy/'
+    - '/^\s*-w /etc/apparmor/ -p wa -k MAC-policy/'
+    - '/^\s*-w /etc/apparmor.d/ -p wa -k MAC-policy/'
     meta:
       server: 2
       workstation: 2
@@ -24,8 +24,8 @@ command:
     exec: auditctl -l | grep MAC-policy
     exit-status: 0
     stdout:
-    - '-w /etc/apparmor -p wa -k MAC-policy'
-    - '-w /etc/apparmor.d -p wa -k MAC-policy'
+    - '/^\s*-w /etc/apparmor/? -p wa -k MAC-policy\s*$/'
+    - '/^\s*-w /etc/apparmor\.d/? -p wa -k MAC-policy\s*$/'
     meta:
       server: 2
       workstation: 2

@@ -18,9 +18,9 @@ command:
   blacklist_firewire-core:
     title: 1.1.1.9 | Ensure firewire-core kernel module is not available | blacklist
     exit-status: 0
-    exec: grep firewire-core /etc/modprobe.d/*.conf
+    exec: grep -h firewire-core /etc/modprobe.d/*.conf
     stdout:
-    - '/blacklist firewire-core(\s|$)/'
+    - '/^\s*blacklist\s+firewire-core\b/'
     meta:
       server: 1
       workstation: 2

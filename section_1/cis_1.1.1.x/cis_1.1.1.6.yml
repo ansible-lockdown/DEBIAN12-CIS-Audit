@@ -18,9 +18,9 @@ command:
   blacklist_overlayfs:
     title: 1.1.1.6 | Ensure overlay kernel module is not available | blacklist
     exit-status: 0
-    exec: grep overlay /etc/modprobe.d/*.conf
+    exec: grep -h overlay /etc/modprobe.d/*.conf
     stdout:
-    - '/blacklist overlay(\s|$)/'
+    - '/^\s*blacklist\s+overlay\b/'
     meta:
       server: 2
       workstation: 2

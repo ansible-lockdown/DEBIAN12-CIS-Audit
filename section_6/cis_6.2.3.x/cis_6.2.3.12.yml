@@ -8,7 +8,7 @@ command:
     exec: grep -h identity /etc/audit/rules.d/*.rules
     exit-status: 0
     stdout:
-    - '-w /etc/passwd -p wa -k identity'
+    - '/^\s*-w /etc/passwd -p wa -k identity/'
     meta:
       server: 2
       workstation: 2

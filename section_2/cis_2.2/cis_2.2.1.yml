@@ -1,13 +1,14 @@
 ---
 
 {{ if .Vars.deb12cis_level_1 }}
-  {{ if not .Vars.deb12cis_nis_client_required }}
-    {{ if .Vars.deb12cis_rule_2_2_1 }}
+  {{ if .Vars.deb12cis_rule_2_2_1 }}
 package:
-  nis_client:
+  nis:
     title: 2.2.1 | Ensure nis client is not installed
-    installed: false
+    skip: {{ or .Vars.deb12cis_nis_client_required .Vars.deb12cis_nis_server }}
+    skip-reason: the NIS client is required, deb12cis_nis_client_required or deb12cis_nis_server is true
     name: nis
+    installed: false
     meta:
       server: 1
       workstation: 1
@@ -15,6 +16,6 @@ package:
       - 2.2.1
       NIST800-53R5:
       - CM-7
-    {{ end }}
+      - CM-11
   {{ end }}
 {{ end }}

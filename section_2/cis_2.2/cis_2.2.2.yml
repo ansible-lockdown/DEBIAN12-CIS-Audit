@@ -1,13 +1,14 @@
 ---
 
 {{ if .Vars.deb12cis_level_1 }}
-  {{ if not .Vars.deb12cis_rsh_client }}
-    {{ if .Vars.deb12cis_rule_2_2_2 }}
+  {{ if .Vars.deb12cis_rule_2_2_2 }}
 package:
-  rsh:
+  rsh_client:
     title: 2.2.2 | Ensure rsh client is not installed
+    skip: {{ .Vars.deb12cis_rsh_client }}
+    skip-reason: the rsh client is required, deb12cis_rsh_client is true
+    name: rsh-client
     installed: false
-    name: rsh
     meta:
       server: 1
       workstation: 1
@@ -15,6 +16,5 @@ package:
       - 2.2.2
       NIST800-53R5:
       - CM-7
-    {{ end }}
   {{ end }}
 {{ end }}

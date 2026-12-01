@@ -14,6 +14,7 @@ file:
       workstation: 1
       CIS_ID:
       - 5.4.1.4
-      NIST800-53R5: NA
+      NIST800-53R5:
+      - IA-5
   {{ end }}
 {{ end }}

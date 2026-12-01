@@ -5,10 +5,12 @@
 command:
   auditd_netplan_cnf:
     title: 6.2.3.9 | Ensure events that modify /etc/netplan are collected | conf check
-    exec: if [ -d /etc/netplan ]; then grep -h -- '-w /etc/netplan ' /etc/audit/rules.d/*.rules; else echo "netplan not present"; fi
+    skip: {{ not .Discovered.netplan_dir_exists }}
+    skip-reason: /etc/netplan does not exist
+    exec: grep -h -- '-w /etc/netplan ' /etc/audit/rules.d/*.rules
     exit-status: 0
     stdout:
-    - '/^(-w \/etc\/netplan -p wa -k system-locale|netplan not present)$/'
+    - '/^\s*-w /etc/netplan -p wa -k system-locale/'
     meta:
       server: 2
       workstation: 2
@@ -19,10 +21,12 @@ command:
       - CM-6
   auditd_netplan_live:
     title: 6.2.3.9 | Ensure events that modify /etc/netplan are collected | running
-    exec: if [ -d /etc/netplan ]; then auditctl -l | grep -- '-w /etc/netplan '; else echo "netplan not present"; fi
+    skip: {{ not .Discovered.netplan_dir_exists }}
+    skip-reason: /etc/netplan does not exist
+    exec: auditctl -l | grep -- '-w /etc/netplan '
     exit-status: 0
     stdout:
-    - '/^(-w \/etc\/netplan -p wa -k system-locale|netplan not present)$/'
+    - '/^-w /etc/netplan -p wa -k system-locale$/'
     meta:
       server: 2
       workstation: 2

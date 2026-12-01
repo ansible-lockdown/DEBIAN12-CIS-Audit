@@ -1,12 +1,13 @@
 ---
 
-{{ if .Vars.deb12cis_level_1 }}
+{{ if or (and (eq .Vars.system_type "Server") .Vars.deb12cis_level_1) (and (eq .Vars.system_type "Workstation") .Vars.deb12cis_level_2) }}
   {{ if .Vars.deb12cis_rule_2_1_14 }}
-    {{ if not .Vars.deb12cis_print_server }}
-      {{ if not .Vars.deb12cis_print_mask }}
+    {{ if not .Vars.deb12cis_print_mask }}
 package:
   cups_pkg:
-    title: 2.1.14 | Ensure print server services are not in use | pkg removed
+    title: 2.1.14 | Ensure print server services are not in use | cups pkg removed
+    skip: {{ .Vars.deb12cis_print_server }}
+    skip-reason: the print server is required, deb12cis_print_server is true
     name: cups
     installed: false
     meta:
@@ -16,28 +17,16 @@ package:
       - 2.1.14
       NIST800-53R5:
       - CM-7
-      {{ end }}
-      {{ if .Vars.deb12cis_print_mask }}
-file:
-  cups_service_masked:
-    title: 2.1.14 | Ensure print server services are not in use | masked
-    path: /etc/systemd/system/cups.service
-    exists: true
-    filetype: symlink
-    linked-to: /dev/null
-    meta:
-      server: 1
-      workstation: 2
-      CIS_ID:
-      - 2.1.14
-      NIST800-53R5:
-      - CM-7
+    {{ end }}
+    {{ if .Vars.deb12cis_print_mask }}
+service:
   cups_socket_masked:
-    title: 2.1.14 | Ensure print server services are not in use | masked
-    path: /etc/systemd/system/cups.socket
-    exists: true
-    filetype: symlink
-    linked-to: /dev/null
+    title: 2.1.14 | Ensure print server services are not in use | cups.socket masked
+    skip: {{ .Vars.deb12cis_print_server }}
+    skip-reason: the print server is required, deb12cis_print_server is true
+    name: cups.socket
+    masked: true
+    running: false
     meta:
       server: 1
       workstation: 2
@@ -45,7 +34,20 @@ file:
       - 2.1.14
       NIST800-53R5:
       - CM-7
-      {{ end }}
+  cups_service_masked:
+    title: 2.1.14 | Ensure print server services are not in use | cups.service masked
+    skip: {{ .Vars.deb12cis_print_server }}
+    skip-reason: the print server is required, deb12cis_print_server is true
+    name: cups.service
+    masked: true
+    running: false
+    meta:
+      server: 1
+      workstation: 2
+      CIS_ID:
+      - 2.1.14
+      NIST800-53R5:
+      - CM-7
     {{ end }}
   {{ end }}
 {{ end }}

@@ -1,11 +1,12 @@
 ---
 
-{{ if .Vars.deb12cis_desktop_required }}
-  {{ if .Vars.deb12cis_level_1 }}
-    {{ if .Vars.deb12cis_rule_1_7_4 }}
+{{ if .Vars.deb12cis_level_1 }}
+  {{ if .Vars.deb12cis_rule_1_7_4 }}
 file:
   00-media-automount:
     title: 1.7.4 | Ensure GDM automount is configured
+    skip: {{ if .Vars.deb12cis_desktop_required }}false{{ else }}true{{ end }}
+    skip-reason: deb12cis_desktop_required is false, no GNOME desktop on this host
     path: /etc/dconf/db/{{ .Vars.deb12cis_dconf_db_name }}.d/00-media-automount
     exists: true
     contents:
@@ -22,6 +23,8 @@ file:
 command:
   gdm_automount_locks:
     title: 1.7.4 | Ensure GDM automount is configured | locked
+    skip: {{ if .Vars.deb12cis_desktop_required }}false{{ else }}true{{ end }}
+    skip-reason: deb12cis_desktop_required is false, no GNOME desktop on this host
     exec: cat /etc/dconf/db/{{ .Vars.deb12cis_dconf_db_name }}.d/locks/* 2>/dev/null
     exit-status: 0
     stdout:
@@ -32,6 +35,5 @@ command:
       workstation: 2
       CIS_ID:
       - 1.7.4
-    {{ end }}
   {{ end }}
 {{ end }}

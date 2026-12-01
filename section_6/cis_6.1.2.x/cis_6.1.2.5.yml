@@ -2,14 +2,19 @@
 
 {{ if .Vars.deb12cis_level_1 }}
   {{ if .Vars.deb12cis_rule_6_1_2_5 }}
-    {{ if not .Vars.deb12cis_system_is_log_server }}
 command:
   remote_syslog:
     title: 6.1.2.5 | Ensure rsyslog is configured to send logs to a remote log host
-    exec: grep -Ehs '^[^#]*(@@?|target=")[[:space:]]*{{ .Vars.deb12cis_remote_log_host }}' /etc/rsyslog.conf /etc/rsyslog.d/*.conf
-    exit-status: 0
+    skip: {{ or (not .Vars.deb12cis_remote_log_server) .Vars.deb12cis_system_is_log_server }}
+    skip-reason: deb12cis_remote_log_server is false or deb12cis_system_is_log_server is true
+    exec: grep -hEv '^[[:space:]]*(#|$)' /etc/rsyslog.conf /etc/rsyslog.d/*.conf
+    exit-status:
+      or:
+      - 0
+      - 1
+      - 2
     stdout:
-    - '/{{ .Vars.deb12cis_remote_log_host }}/'
+    - '/(^\s*[^#\s]+\s+@@?{{ .Vars.deb12cis_remote_log_host }}\b|target="{{ .Vars.deb12cis_remote_log_host }}")/'
     meta:
       server: 1
       workstation: 1
@@ -17,6 +22,5 @@ command:
       - 6.1.2.5
       NIST800-53R5:
       - AU-6
-    {{ end }}
   {{ end }}
 {{ end }}

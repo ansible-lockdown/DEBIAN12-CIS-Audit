@@ -2,10 +2,11 @@
 
 {{ if .Vars.deb12cis_level_2 }}
   {{ if .Vars.deb12cis_rule_6_1_2_9 }}
-    {{ if not .Vars.deb12cis_system_is_log_server }}
 command:
   rsyslog_forward_gtls:
     title: 6.1.2.9 | Ensure rsyslog forwarding uses gtls
+    skip: {{ or (not .Vars.deb12cis_remote_log_server) .Vars.deb12cis_system_is_log_server }}
+    skip-reason: deb12cis_remote_log_server is false or deb12cis_system_is_log_server is true
     exec: grep -Ehs '^[^#]*StreamDriver="gtls"' /etc/rsyslog.conf /etc/rsyslog.d/*.conf
     exit-status: 0
     stdout:
@@ -17,6 +18,5 @@ command:
       - 6.1.2.9
       NIST800-53R5:
       - AU-6
-    {{ end }}
   {{ end }}
 {{ end }}

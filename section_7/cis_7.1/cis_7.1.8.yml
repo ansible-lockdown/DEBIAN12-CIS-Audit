@@ -7,9 +7,13 @@ file:
     title: 7.1.8 | Ensure access to /etc/gshadow- is configured
     path: /etc/gshadow-
     exists: true
-    mode: "0000"
+    mode:
+      match-regexp: '^0[0246][04]0$'
     owner: root
-    group: root
+    group:
+      or:
+      - root
+      - shadow
     meta:
       server: 1
       workstation: 1

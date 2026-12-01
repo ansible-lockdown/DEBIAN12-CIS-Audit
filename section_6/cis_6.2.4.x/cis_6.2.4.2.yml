@@ -5,7 +5,11 @@
 command:
   audit_logfile_perms:
     title: 6.2.4.2 | Ensure audit log files mode is configured
-    exec: d=$(dirname $(grep ^log_file /etc/audit/auditd.conf | awk '{ print $NF }')); find $d -maxdepth 1 -type f -perm /0137
+    exec: |
+      [ -f /etc/audit/auditd.conf ] || { echo "FAIL: /etc/audit/auditd.conf not found"; exit 0; }
+      l_dir="$(dirname "$(awk -F= '/^[[:space:]]*log_file[[:space:]]*=/ {print $2}' /etc/audit/auditd.conf | tail -n 1 | xargs)")"
+      [ -d "$l_dir" ] && [ "$l_dir" != "." ] || { echo "FAIL: audit log directory not found from /etc/audit/auditd.conf"; exit 0; }
+      find "$l_dir" -maxdepth 1 -type f -perm /0137 -exec stat -Lc 'FAIL: %n mode %#a' {} +
     exit-status: 0
     stdout:
     - '!/./'

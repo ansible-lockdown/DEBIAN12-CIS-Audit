@@ -5,15 +5,17 @@
 file:
   audit_bins_crypto_aide:
     title: 6.3.3 | Ensure cryptographic mechanisms are used to protect the integrity of audit tools
+    skip: {{ not .Vars.deb12cis_config_aide }}
+    skip-reason: deb12cis_config_aide is false
     path: /etc/aide/aide.conf
     exists: true
     contents:
-      - '/sbin/auditctl p+i+n+u+g+s+b+acl+xattrs+sha512'
-      - '/sbin/auditd p+i+n+u+g+s+b+acl+xattrs+sha512'
-      - '/sbin/ausearch p+i+n+u+g+s+b+acl+xattrs+sha512'
-      - '/sbin/aureport p+i+n+u+g+s+b+acl+xattrs+sha512'
-      - '/sbin/autrace p+i+n+u+g+s+b+acl+xattrs+sha512'
-      - '/sbin/augenrules p+i+n+u+g+s+b+acl+xattrs+sha512'
+    - '/^\s*(\/usr)?\/sbin\/auditctl\s+p\+i\+n\+u\+g\+s\+b\+acl\+xattrs\+sha512\b/'
+    - '/^\s*(\/usr)?\/sbin\/auditd\s+p\+i\+n\+u\+g\+s\+b\+acl\+xattrs\+sha512\b/'
+    - '/^\s*(\/usr)?\/sbin\/ausearch\s+p\+i\+n\+u\+g\+s\+b\+acl\+xattrs\+sha512\b/'
+    - '/^\s*(\/usr)?\/sbin\/aureport\s+p\+i\+n\+u\+g\+s\+b\+acl\+xattrs\+sha512\b/'
+    - '/^\s*(\/usr)?\/sbin\/autrace\s+p\+i\+n\+u\+g\+s\+b\+acl\+xattrs\+sha512\b/'
+    - '/^\s*(\/usr)?\/sbin\/augenrules\s+p\+i\+n\+u\+g\+s\+b\+acl\+xattrs\+sha512\b/'
     meta:
       server: 2
       workstation: 2

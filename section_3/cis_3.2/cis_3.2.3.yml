@@ -4,11 +4,12 @@
   {{ if .Vars.deb12cis_rule_3_2_3 }}
 command:
   modprobe_dccp:
-    title: 3.2.3 | Ensure dccp kernel module is not available | DCCP config
+    title: 3.2.3 | Ensure dccp kernel module is not available | dccp config
     exit-status: 0
-    exec: 'modprobe -n -v dccp'
+    exec: 'modprobe --showconfig | grep -E "^(install|blacklist)[[:space:]]+dccp([[:space:]]|$)"'
     stdout:
-      - '/install /bin/(true|false)/'
+    - '/^install dccp \/bin\/(true|false)/'
+    - '/^blacklist dccp$/'
     meta:
       server: 1
       workstation: 1
@@ -17,12 +18,11 @@ command:
       NIST800-53R5:
       - CM-7
       - SI-4
-  lsmod_dccp:
-    title: 3.2.3 | Ensure dccp kernel module is not available | running dccp
-    exit-status: 1
-    exec: lsmod | grep -i dccp
-    stdout:
-    - '!/^.*/'
+file:
+  sys_module_dccp:
+    title: 3.2.3 | Ensure dccp kernel module is not available | dccp not loaded
+    path: /sys/module/dccp
+    exists: false
     meta:
       server: 1
       workstation: 1

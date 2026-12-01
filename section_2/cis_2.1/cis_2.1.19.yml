@@ -2,11 +2,12 @@
 
 {{ if .Vars.deb12cis_level_1 }}
   {{ if .Vars.deb12cis_rule_2_1_19 }}
-    {{ if not .Vars.deb12cis_telnet_server }}
-      {{ if not .Vars.deb12cis_telnet_mask }}
+    {{ if not .Vars.deb12cis_telnet_mask }}
 package:
-  telnet_server_telnetd_pkg:
+  telnetd_pkg:
     title: 2.1.19 | Ensure telnet server services are not in use | telnetd pkg removed
+    skip: {{ .Vars.deb12cis_telnet_server }}
+    skip-reason: the telnet server is required, deb12cis_telnet_server is true
     name: telnetd
     installed: false
     meta:
@@ -16,8 +17,10 @@ package:
       - 2.1.19
       NIST800-53R5:
       - CM-7
-  telnet_server_telnetd_ssl_pkg:
+  telnetd_ssl_pkg:
     title: 2.1.19 | Ensure telnet server services are not in use | telnetd-ssl pkg removed
+    skip: {{ .Vars.deb12cis_telnet_server }}
+    skip-reason: the telnet server is required, deb12cis_telnet_server is true
     name: telnetd-ssl
     installed: false
     meta:
@@ -27,15 +30,16 @@ package:
       - 2.1.19
       NIST800-53R5:
       - CM-7
-      {{ end }}
-      {{ if .Vars.deb12cis_telnet_mask }}
-file:
-  telnet_server_inetutils_inetd_service_masked:
+    {{ end }}
+    {{ if .Vars.deb12cis_telnet_mask }}
+service:
+  inetutils_inetd_service_masked:
     title: 2.1.19 | Ensure telnet server services are not in use | inetutils-inetd.service masked
-    path: /etc/systemd/system/inetutils-inetd.service
-    exists: true
-    filetype: symlink
-    linked-to: /dev/null
+    skip: {{ .Vars.deb12cis_telnet_server }}
+    skip-reason: the telnet server is required, deb12cis_telnet_server is true
+    name: inetutils-inetd.service
+    masked: true
+    running: false
     meta:
       server: 1
       workstation: 1
@@ -43,7 +47,6 @@ file:
       - 2.1.19
       NIST800-53R5:
       - CM-7
-      {{ end }}
     {{ end }}
   {{ end }}
 {{ end }}

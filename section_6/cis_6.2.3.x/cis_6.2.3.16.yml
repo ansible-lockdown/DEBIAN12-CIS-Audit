@@ -8,8 +8,8 @@ command:
     exec: grep -h identity /etc/audit/rules.d/*.rules
     exit-status: 0
     stdout:
-    - '-w /etc/pam.conf -p wa -k identity'
-    - '-w /etc/pam.d -p wa -k identity'
+    - '/^\s*-w /etc/pam\.conf -p wa -k identity/'
+    - '/^\s*-w /etc/pam\.d -p wa -k identity/'
     meta:
       server: 2
       workstation: 2

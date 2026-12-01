@@ -1,11 +1,12 @@
 ---
 
 {{ if .Vars.deb12cis_level_1 }}
-  {{ if not .Vars.deb12cis_is_router }}
-    {{ if .Vars.deb12cis_rule_3_3_1_4 }}
+  {{ if .Vars.deb12cis_rule_3_3_1_4 }}
 kernel-param:
   net.ipv4.conf.all.send_redirects:
     title: 3.3.1.4 | Ensure net.ipv4.conf.all.send_redirects is configured | running
+    skip: {{ .Vars.deb12cis_is_router }}
+    skip-reason: deb12cis_is_router is true
     value: '0'
     meta:
       server: 1
@@ -20,11 +21,16 @@ kernel-param:
       - IA-5
 command:
   sysctl_conf_net_ipv4_conf_all_send_redirects:
-    title: 3.3.1.4 | Ensure net.ipv4.conf.all.send_redirects is configured | systemd-sysctl effective config
-    exec: '/lib/systemd/systemd-sysctl --cat-config | grep -E "^[[:space:]]*-?net[./]ipv4[./]conf[./]all[./]send_redirects[[:space:]]*=" | tail -n 1'
+    title: 3.3.1.4 | Ensure net.ipv4.conf.all.send_redirects is configured | persistent
+    skip: {{ .Vars.deb12cis_is_router }}
+    skip-reason: deb12cis_is_router is true
+    exec: |
+      l_sysctl="$(readlink -f /lib/systemd/systemd-sysctl)"
+      l_ufwscf="$([ -f /etc/default/ufw ] && awk -F= '/^[[:space:]]*IPT_SYSCTL=/ {print $2}' /etc/default/ufw | tr -d '"' | xargs)"
+      { "$l_sysctl" --cat-config 2>/dev/null; [ -n "$l_ufwscf" ] && cat "$l_ufwscf" 2>/dev/null; } | awk -F= -v p="net.ipv4.conf.all.send_redirects" '!/^[[:space:]]*[#;]/ && index($0, "=") { k = $1; gsub(/[[:space:]]/, "", k); sub(/^-/, "", k); gsub(/\//, ".", k); if (k == p) { v = $2; gsub(/[[:space:]]/, "", v) } } END { print p "=" v }'
     exit-status: 0
     stdout:
-    - '/^\s*-?net[./]ipv4[./]conf[./]all[./]send_redirects\s*=\s*0\s*$/'
+    - '/^net\.ipv4\.conf\.all\.send_redirects=0$/'
     meta:
       server: 1
       workstation: 1
@@ -36,6 +42,5 @@ command:
       - CM-6
       - CM-7
       - IA-5
-    {{ end }}
   {{ end }}
 {{ end }}

@@ -1,11 +1,12 @@
 ---
 
 {{ if .Vars.deb12cis_level_1 }}
-  {{ if eq .Vars.deb12cis_firewall_package "ufw" }}
-    {{ if .Vars.deb12cis_rule_4_1_1 }}
+  {{ if .Vars.deb12cis_rule_4_1_1 }}
 package:
   ufw:
     title: 4.1.1 | Ensure ufw is installed
+    skip: {{ ne .Vars.deb12cis_firewall_package "ufw" }}
+    skip-reason: deb12cis_firewall_package is not ufw
     installed: true
     meta:
       server: 1
@@ -14,6 +15,5 @@ package:
       - 4.1.1
       NIST800-53R5:
       - SC-7
-    {{ end }}
   {{ end }}
 {{ end }}

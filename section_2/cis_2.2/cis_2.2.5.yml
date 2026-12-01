@@ -1,13 +1,14 @@
 ---
 
 {{ if .Vars.deb12cis_level_1 }}
-  {{ if not .Vars.deb12cis_ldap_clients_required }}
-    {{ if .Vars.deb12cis_rule_2_2_5 }}
+  {{ if .Vars.deb12cis_rule_2_2_5 }}
 package:
-  ldap-clients:
+  ldap_utils:
     title: 2.2.5 | Ensure ldap client is not installed
-    installed: false
+    skip: {{ .Vars.deb12cis_ldap_clients_required }}
+    skip-reason: the LDAP client is required, deb12cis_ldap_clients_required is true
     name: ldap-utils
+    installed: false
     meta:
       server: 1
       workstation: 1
@@ -15,6 +16,5 @@ package:
       - 2.2.5
       NIST800-53R5:
       - CM-7
-    {{ end }}
   {{ end }}
 {{ end }}

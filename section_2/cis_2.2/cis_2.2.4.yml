@@ -1,13 +1,14 @@
 ---
 
 {{ if .Vars.deb12cis_level_1 }}
-  {{ if not .Vars.deb12cis_telnet_client }}
-    {{ if .Vars.deb12cis_rule_2_2_4 }}
+  {{ if .Vars.deb12cis_rule_2_2_4 }}
 package:
   telnet_client:
-    title: 2.2.4 | Ensure telnet client is not installed
-    installed: false
+    title: 2.2.4 | Ensure telnet client is not installed | telnet
+    skip: {{ .Vars.deb12cis_telnet_client }}
+    skip-reason: the telnet client is required, deb12cis_telnet_client is true
     name: telnet
+    installed: false
     meta:
       server: 1
       workstation: 1
@@ -15,10 +16,13 @@ package:
       - 2.2.4
       NIST800-53R5:
       - CM-7
+      - CM-11
   inetutils_telnet_client:
     title: 2.2.4 | Ensure telnet client is not installed | inetutils-telnet
-    installed: false
+    skip: {{ .Vars.deb12cis_telnet_client }}
+    skip-reason: the telnet client is required, deb12cis_telnet_client is true
     name: inetutils-telnet
+    installed: false
     meta:
       server: 1
       workstation: 1
@@ -26,6 +30,6 @@ package:
       - 2.2.4
       NIST800-53R5:
       - CM-7
-    {{ end }}
+      - CM-11
   {{ end }}
 {{ end }}

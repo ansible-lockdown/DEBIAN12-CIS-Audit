@@ -17,6 +17,7 @@ command:
       workstation: 1
       CIS_ID:
       - 5.3.3.4.3
-      NIST800-53R5: NA
+      NIST800-53R5:
+      - IA-5
   {{ end }}
 {{ end }}

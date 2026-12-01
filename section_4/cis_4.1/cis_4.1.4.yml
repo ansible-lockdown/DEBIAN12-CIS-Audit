@@ -1,11 +1,12 @@
 ---
 
 {{ if .Vars.deb12cis_level_2 }}
-  {{ if eq .Vars.deb12cis_firewall_package "ufw" }}
-    {{ if .Vars.deb12cis_rule_4_1_4 }}
+  {{ if .Vars.deb12cis_rule_4_1_4 }}
 command:
   ufw_outgoing_default:
     title: 4.1.4 | Ensure ufw outgoing default is configured
+    skip: {{ ne .Vars.deb12cis_firewall_package "ufw" }}
+    skip-reason: deb12cis_firewall_package is not ufw
     exec: 'ufw status verbose | grep "^Default:"'
     exit-status: 0
     stdout:
@@ -17,6 +18,5 @@ command:
       - 4.1.4
       NIST800-53R5:
       - SC-7
-    {{ end }}
   {{ end }}
 {{ end }}

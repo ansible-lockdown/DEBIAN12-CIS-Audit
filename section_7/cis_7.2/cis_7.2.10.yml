@@ -1,11 +1,12 @@
 ---
 
 {{ if .Vars.deb12cis_level_1 }}
-  {{ if .Vars.run_heavy_tests }}
-    {{ if .Vars.deb12cis_rule_7_2_10 }}
+  {{ if .Vars.deb12cis_rule_7_2_10 }}
 command:
   dot_netrc_perms:
     title: 7.2.10 | Ensure local interactive user dot files access is configured
+    skip: {{ not .Vars.run_heavy_tests }}
+    skip-reason: run_heavy_tests is false
     exec: 'find /home/  \( -name .netrc -o -name .rhost -o -name .forward \)'
     exit-status: 0
     timeout: {{ .Vars.timeout_ms }}
@@ -22,6 +23,5 @@ command:
       - CM-6
       - CM-7
       - IA-5
-    {{ end }}
   {{ end }}
 {{ end }}

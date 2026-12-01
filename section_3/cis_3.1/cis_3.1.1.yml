@@ -2,15 +2,43 @@
 
 {{ if .Vars.deb12cis_level_1 }}
   {{ if .Vars.deb12cis_rule_3_1_1 }}
+kernel-param:
+  net.ipv6.conf.all.disable_ipv6:
+    title: 3.1.1 | Ensure IPv6 status is identified | net.ipv6.conf.all.disable_ipv6 running
+    skip: {{ not .Discovered.ipv6_kernel }}
+    skip-reason: the kernel has no IPv6 support
+    value: '{{ if .Vars.deb12cis_ipv6_required }}0{{ else }}1{{ end }}'
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 3.1.1
+      NIST800-53R5:
+      - CM-7
+  net.ipv6.conf.default.disable_ipv6:
+    title: 3.1.1 | Ensure IPv6 status is identified | net.ipv6.conf.default.disable_ipv6 running
+    skip: {{ not .Discovered.ipv6_kernel }}
+    skip-reason: the kernel has no IPv6 support
+    value: '{{ if .Vars.deb12cis_ipv6_required }}0{{ else }}1{{ end }}'
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 3.1.1
+      NIST800-53R5:
+      - CM-7
 command:
-  {{ if not .Vars.deb12cis_ipv6_required }}
-  default_grub_ipv6:
-    title: 3.1.1 | Ensure IPv6 status is identified
-    exec: cat /sys/module/ipv6/parameters/disable
+  sysctl_conf_net_ipv6_conf_all_disable_ipv6:
+    title: 3.1.1 | Ensure IPv6 status is identified | net.ipv6.conf.all.disable_ipv6 persistent
+    skip: {{ not .Discovered.ipv6_kernel }}
+    skip-reason: the kernel has no IPv6 support
+    exec: |
+      l_sysctl="$(readlink -f /lib/systemd/systemd-sysctl)"
+      l_ufwscf="$([ -f /etc/default/ufw ] && awk -F= '/^[[:space:]]*IPT_SYSCTL=/ {print $2}' /etc/default/ufw | tr -d '"' | xargs)"
+      { "$l_sysctl" --cat-config 2>/dev/null; [ -n "$l_ufwscf" ] && cat "$l_ufwscf" 2>/dev/null; } | awk -F= -v p="net.ipv6.conf.all.disable_ipv6" '!/^[[:space:]]*[#;]/ && index($0, "=") { k = $1; gsub(/[[:space:]]/, "", k); sub(/^-/, "", k); gsub(/\//, ".", k); if (k == p) { v = $2; gsub(/[[:space:]]/, "", v) } } END { print p "=" v }'
     exit-status: 0
     stdout:
-    - '/^1/'
-    - '!/^0/'
+    - '{{ if .Vars.deb12cis_ipv6_required }}/^net\.ipv6\.conf\.all\.disable_ipv6=0?$/{{ else }}/^net\.ipv6\.conf\.all\.disable_ipv6=1$/{{ end }}'
     meta:
       server: 1
       workstation: 1
@@ -18,32 +46,17 @@ command:
       - 3.1.1
       NIST800-53R5:
       - CM-7
-  sysctl_ipv6_disable:
-    title: 3.1.1 | Ensure IPv6 status is identified
-    exec: grep disable_ipv6 /etc/sysctl.conf /etc/sysctl.d/*
-    exit-status:
-      or:
-      - 0
-      - 1
-    stdout:
-    - '/.*: net.ipv6.conf.all.disable_ipv6 = 1/'
-    - '/.*: net.ipv6.conf.default.disable_ipv6 = 1/'
-    meta:
-      server: 1
-      workstation: 1
-      CIS_ID:
-      - 3.1.1
-      NIST800-53R5:
-      - CM-7
-  {{ end }}
-  {{ if .Vars.deb12cis_ipv6_required }}
-  default_grub_ipv6:
-    title: 3.1.1 | Ensure IPv6 status is identified
-    exec: cat /sys/module/ipv6/parameters/disable
+  sysctl_conf_net_ipv6_conf_default_disable_ipv6:
+    title: 3.1.1 | Ensure IPv6 status is identified | net.ipv6.conf.default.disable_ipv6 persistent
+    skip: {{ not .Discovered.ipv6_kernel }}
+    skip-reason: the kernel has no IPv6 support
+    exec: |
+      l_sysctl="$(readlink -f /lib/systemd/systemd-sysctl)"
+      l_ufwscf="$([ -f /etc/default/ufw ] && awk -F= '/^[[:space:]]*IPT_SYSCTL=/ {print $2}' /etc/default/ufw | tr -d '"' | xargs)"
+      { "$l_sysctl" --cat-config 2>/dev/null; [ -n "$l_ufwscf" ] && cat "$l_ufwscf" 2>/dev/null; } | awk -F= -v p="net.ipv6.conf.default.disable_ipv6" '!/^[[:space:]]*[#;]/ && index($0, "=") { k = $1; gsub(/[[:space:]]/, "", k); sub(/^-/, "", k); gsub(/\//, ".", k); if (k == p) { v = $2; gsub(/[[:space:]]/, "", v) } } END { print p "=" v }'
     exit-status: 0
     stdout:
-    - '/^0/'
-    - '!/^1/'
+    - '{{ if .Vars.deb12cis_ipv6_required }}/^net\.ipv6\.conf\.default\.disable_ipv6=0?$/{{ else }}/^net\.ipv6\.conf\.default\.disable_ipv6=1$/{{ end }}'
     meta:
       server: 1
       workstation: 1
@@ -51,23 +64,5 @@ command:
       - 3.1.1
       NIST800-53R5:
       - CM-7
-  sysctl_ipv6_disable:
-    title: 3.1.1 | Ensure IPv6 status is identified
-    exec: grep disable_ipv6 /etc/sysctl.conf /etc/sysctl.d/*
-    exit-status:
-      or:
-      - 0
-      - 1
-    stdout:
-    - '!/.*: net.ipv6.conf.all.disable_ipv6 = 1/'
-    - '!/.*: net.ipv6.conf.default.disable_ipv6 = 1/'
-    meta:
-      server: 1
-      workstation: 1
-      CIS_ID:
-      - 3.1.1
-      NIST800-53R5:
-      - CM-7
-    {{ end }}
   {{ end }}
 {{ end }}

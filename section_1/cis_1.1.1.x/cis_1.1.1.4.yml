@@ -8,7 +8,7 @@ command:
     exit-status: 0
     exec: "modprobe -n -v hfsplus | grep -E '(hfsplus|install)'"
     stdout:
-    - install /bin/true
+    - '/install \/bin\/(true|false)/'
     meta:
       server: 1
       workstation: 1
@@ -17,9 +17,9 @@ command:
   blacklist_hfsplus:
     title: 1.1.1.4 | Ensure hfsplus kernel module is not available | blacklist
     exit-status: 0
-    exec: grep hfsplus /etc/modprobe.d/*.conf
+    exec: grep -h hfsplus /etc/modprobe.d/*.conf
     stdout:
-      - '/blacklist hfsplus/'
+      - '/^\s*blacklist\s+hfsplus\b/'
     meta:
       server: 1
       workstation: 1

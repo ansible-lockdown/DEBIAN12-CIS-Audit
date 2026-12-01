@@ -12,23 +12,26 @@ kernel-param:
       workstation: 2
       CIS_ID:
       - 1.5.2
-      NIST800-53R5: CM-6
+      NIST800-53R5:
+      - AC-3
+      - AC-6
 command:
   fs_protected_symlinks_conf:
-    title: 1.5.2 | Ensure fs.protected_symlinks is configured | conf
-    exit-status:
-      or:
-      - 0
-      - 2
-    exec: 'grep -Hs -E ''^\s*fs\.protected_symlinks\s*='' /etc/sysctl.conf /etc/sysctl.d/*.conf /run/sysctl.d/*.conf /usr/local/lib/sysctl.d/*.conf /usr/lib/sysctl.d/*.conf'
+    title: 1.5.2 | Ensure fs.protected_symlinks is configured | persistent
+    exec: |
+      l_sysctl="$(readlink -f /lib/systemd/systemd-sysctl)"
+      l_ufwscf="$([ -f /etc/default/ufw ] && awk -F= '/^[[:space:]]*IPT_SYSCTL=/ {print $2}' /etc/default/ufw | tr -d '"' | xargs)"
+      { "$l_sysctl" --cat-config 2>/dev/null; [ -n "$l_ufwscf" ] && cat "$l_ufwscf" 2>/dev/null; } | awk -F= -v p="fs.protected_symlinks" '!/^[[:space:]]*[#;]/ && index($0, "=") { k = $1; gsub(/[[:space:]]/, "", k); sub(/^-/, "", k); gsub(/\//, ".", k); if (k == p) { v = $2; gsub(/[[:space:]]/, "", v) } } END { print p "=" v }'
+    exit-status: 0
     stdout:
-    - '/^\/etc\/sysctl\.(conf|d\/[^:]+\.conf):\s*fs\.protected_symlinks\s*=\s*1\s*$/'
-    - '!/:\s*fs\.protected_symlinks\s*=\s*([^1\s]|1\S)/'
+    - '/^fs\.protected_symlinks=1$/'
     meta:
       server: 2
       workstation: 2
       CIS_ID:
       - 1.5.2
-      NIST800-53R5: CM-6
+      NIST800-53R5:
+      - AC-3
+      - AC-6
   {{ end }}
 {{ end }}

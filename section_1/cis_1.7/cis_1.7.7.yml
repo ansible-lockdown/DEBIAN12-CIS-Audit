@@ -1,11 +1,12 @@
 ---
 
-{{ if .Vars.deb12cis_desktop_required }}
-  {{ if .Vars.deb12cis_level_2 }}
-    {{ if .Vars.deb12cis_rule_1_7_7 }}
+{{ if .Vars.deb12cis_level_2 }}
+  {{ if .Vars.deb12cis_rule_1_7_7 }}
 file:
   gdm_xwayland_disabled:
     title: 1.7.7 | Ensure Xwayland is configured
+    skip: {{ if .Vars.deb12cis_desktop_required }}false{{ else }}true{{ end }}
+    skip-reason: deb12cis_desktop_required is false, no GNOME desktop on this host
     path: /etc/gdm3/daemon.conf
     exists: true
     contents:
@@ -17,6 +18,5 @@ file:
       CIS_ID:
       - 1.7.7
       NIST800-53R5: CM-7
-    {{ end }}
   {{ end }}
 {{ end }}

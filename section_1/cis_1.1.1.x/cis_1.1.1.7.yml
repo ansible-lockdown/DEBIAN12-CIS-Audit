@@ -8,7 +8,7 @@ command:
     exit-status: 0
     exec: "modprobe -n -v squashfs | grep -E '(squashfs|install)'"
     stdout:
-    - install /bin/true
+    - '/install \/bin\/(true|false)/'
     meta:
       server: 2
       workstation: 2
@@ -17,9 +17,9 @@ command:
   blacklist_squashfs:
     title: 1.1.1.7 | Ensure squashfs kernel module is not available | blacklist
     exit-status: 0
-    exec: grep squashfs /etc/modprobe.d/*.conf
+    exec: grep -h squashfs /etc/modprobe.d/*.conf
     stdout:
-      - '/blacklist squashfs/'
+      - '/^\s*blacklist\s+squashfs\b/'
     meta:
       server: 2
       workstation: 2
