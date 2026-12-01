@@ -5,6 +5,7 @@
 
 - 1.1.1.3: hfs no longer matched by hfsplus
 - 1.1.1.6: checks the overlay module name, /bin/true or /bin/false
+- 1.1.1.9: NIST800-53R5 meta key
 - 1.1.1.10: manual check, modprobe without a module could never pass
 - 1.1.2.x: mount option tests skipped when the partition is not mounted
 - 1.1.2.x: fstab patterns ignore commented lines
@@ -45,6 +46,7 @@
 - .gitignore secret patterns
 - 1.5.x, 3.3.x: persistent sysctl values checked as well as running values
 - 1.5.2: ptrace_scope 1, 2 or 3 accepted
+- 3.1.2: wireless driver modules checked as in the benchmark: not loadable, not loaded, deny listed
 - 3.3.1, 3.3.2: skipped when deb12cis_is_router
 - 3.3.x: IPv6 tests skipped when IPv6 is not required, ipv4 forwarding test always present
 - 1.6.4: absent /etc/motd passes, 1.6.4 - 1.6.6 accept 644 or stricter
