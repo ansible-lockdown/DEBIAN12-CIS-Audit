@@ -602,6 +602,8 @@ deb12cis_passwd_complex_option: minclass
 deb12cis_pass_max_days: "365"
 deb12cis_pass_min_days: "1"
 deb12cis_pass_warn_age: "7"
+# 5.4.1.5 root is only checked for INACTIVE when the role was told to lock it
+deb12cis_inactivelock_include_root: false
 # per-user checks are skipped unless the role was told to change existing users
 deb12cis_force_user_maxdays: false
 deb12cis_force_user_mindays: false

@@ -5,16 +5,29 @@
 command:
   sshd_access_limited:
     title: 5.1.4 | Ensure sshd access is configured | config
-    exec: grep -Ei "^(Allow|Deny)(Users|Groups)" /etc/ssh/sshd_config /etc/ssh/sshd_config.d/*.conf
+    exec: grep -RhiE '^[[:space:]]*(Allow|Deny)(Users|Groups)[[:space:]]' /etc/ssh/sshd_config {{ .Vars.deb12cis_sshd_config_file }} /etc/ssh/sshd_config.d/
     exit-status:
       or:
       - 0
       - 1
+      - 2
     stdout:
-    - allowusers: {{ .Vars.deb12cis_sshd_allow_users }}
-    - allowgroups: {{ .Vars.deb12cis_sshd_allow_groups }}
-    - denyusers: {{ .Vars.deb12cis_sshd_deny_users }}
-    - denygroups: {{ .Vars.deb12cis_sshd_deny_groups }}
+    {{ if or .Vars.deb12cis_sshd_allow_users .Vars.deb12cis_sshd_allow_groups .Vars.deb12cis_sshd_deny_users .Vars.deb12cis_sshd_deny_groups }}
+    {{ if .Vars.deb12cis_sshd_allow_users }}
+    - '/(?i)^\s*AllowUsers\s+{{ .Vars.deb12cis_sshd_allow_users }}\s*$/'
+    {{ end }}
+    {{ if .Vars.deb12cis_sshd_allow_groups }}
+    - '/(?i)^\s*AllowGroups\s+{{ .Vars.deb12cis_sshd_allow_groups }}\s*$/'
+    {{ end }}
+    {{ if .Vars.deb12cis_sshd_deny_users }}
+    - '/(?i)^\s*DenyUsers\s+{{ .Vars.deb12cis_sshd_deny_users }}\s*$/'
+    {{ end }}
+    {{ if .Vars.deb12cis_sshd_deny_groups }}
+    - '/(?i)^\s*DenyGroups\s+{{ .Vars.deb12cis_sshd_deny_groups }}\s*$/'
+    {{ end }}
+    {{ else }}
+    - '/(?i)^\s*(Allow|Deny)(Users|Groups)\s+\S/'
+    {{ end }}
     meta:
       server: 1
       workstation: 1

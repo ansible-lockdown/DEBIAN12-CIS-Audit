@@ -5,13 +5,13 @@
 file:
   sshd_clientalive:
     title: 5.1.7 | Ensure sshd ClientAliveInterval and ClientAliveCountMax are configured
-    path: /etc/ssh/sshd_config
+    path: {{ .Vars.deb12cis_sshd_config_file }}
     exists: true
     contents:
-    - 'ClientAliveInterval {{ .Vars.deb12cis_sshd_client_alive_interval }}'
-    - 'ClientAliveCountMax {{ .Vars.deb12cis_sshd_client_alive_count_max }}'
-    - '/ClientAliveInterval ([1-9]|[1-2][0-9][0-9]|300)/'
-    - '/ClientAliveCountMax [0-3]/'
+    - '/(?i)^\s*ClientAliveInterval\s+{{ .Vars.deb12cis_sshd_client_alive_interval }}\s*$/'
+    - '/(?i)^\s*ClientAliveCountMax\s+{{ .Vars.deb12cis_sshd_client_alive_count_max }}\s*$/'
+    - '/(?i)^\s*ClientAliveInterval\s+[1-9][0-9]*\s*$/'
+    - '/(?i)^\s*ClientAliveCountMax\s+[1-9][0-9]*\s*$/'
     meta:
       server: 1
       workstation: 1

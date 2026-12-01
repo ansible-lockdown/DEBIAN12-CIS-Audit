@@ -2,11 +2,13 @@
 
 {{ if .Vars.deb12cis_level_1 }}
   {{ if .Vars.deb12cis_rule_1_1_2_4_2 }}
+  {{ $mounted := regexMatch `(?m)^\S+ /var ` (readFile "/proc/self/mounts") }}
 mount:
   var_nodev_options:
     title: 1.1.2.4.2 | Ensure nodev option set on /var partition
     mountpoint: '/var'
     exists: true
+    skip: {{ not $mounted }}
     opts:
     - nodev
     meta:
@@ -22,9 +24,10 @@ file:
   var_nodev_fstab_options:
     title: 1.1.2.4.2 | Ensure nodev option set on /var partition
     exists: true
+    skip: {{ not $mounted }}
     path: /etc/fstab
     contents:
-    - '/\s\/var\s.*nodev/'
+    - '/^\s*[^#\s]\S*\s+\/var\s+\S+\s+\S*\bnodev\b/'
     meta:
       server: 1
       workstation: 1

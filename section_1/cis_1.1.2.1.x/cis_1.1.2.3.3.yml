@@ -2,11 +2,13 @@
 
 {{ if .Vars.deb12cis_level_1 }}
   {{ if .Vars.deb12cis_rule_1_1_2_3_3 }}
+  {{ $mounted := regexMatch `(?m)^\S+ /home ` (readFile "/proc/self/mounts") }}
 mount:
   home_nosuid_options:
     title: 1.1.2.3.3 | Ensure nosuid option set on /home partition
     mountpoint: /home
     exists: true
+    skip: {{ not $mounted }}
     opts:
     - nosuid
     meta:
@@ -22,9 +24,10 @@ file:
   home_nosuid_fstab_options:
     title: 1.1.2.3.3 | Ensure nosuid option set on /home partition
     exists: true
+    skip: {{ not $mounted }}
     path: /etc/fstab
     contents:
-    - '/\s\/home.*nosuid.*/'
+    - '/^\s*[^#\s]\S*\s+\/home\s+\S+\s+\S*\bnosuid\b/'
     meta:
       server: 1
       workstation: 1

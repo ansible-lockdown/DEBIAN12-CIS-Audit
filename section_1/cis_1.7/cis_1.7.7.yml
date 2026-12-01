@@ -13,7 +13,7 @@ command:
     - '/^\/org\/gnome\/desktop\/media\-handling\/automount\-open$/'
     meta:
       server: 1
-      workstation: 1
+      workstation: 2
       CIS_ID:
       - 1.7.7
     {{ end }}

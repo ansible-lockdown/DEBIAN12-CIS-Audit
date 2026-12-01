@@ -18,7 +18,7 @@ command:
   inactive_users:
     title: 5.4.1.5 | Ensure inactive password lock is configured
     exec: |
-      awk -F: '($2~/^\$.+\$/) {if($7 == "" || $7 > 45 || $7 < 0) print "FAIL: " $1 " INACTIVE: " $7}' /etc/shadow
+      awk -F: -v root={{ if .Vars.deb12cis_inactivelock_include_root }}1{{ else }}0{{ end }} '($2 ~ /^\$.+\$/) && (root || $1 != "root") {if($7 == "" || $7 > 45 || $7 < 0) print "FAIL: " $1 " INACTIVE: " $7}' /etc/shadow
       echo "scan_done"
     exit-status: 0
     stdout:

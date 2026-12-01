@@ -24,7 +24,7 @@ command:
     stdout:
     - '/^banner-message-enable=true$/'
     - '!/^\s*banner-message-enable\s*=\s*false/'
-    - "banner-message-text='{{ .Vars.deb12cis_warning_banner }}'"
+    - "banner-message-text='{{ trim .Vars.deb12cis_warning_banner }}'"
     meta:
       server: 1
       workstation: 1

@@ -2,11 +2,13 @@
 
 {{ if .Vars.deb12cis_level_1 }}
   {{ if .Vars.deb12cis_rule_1_1_2_5_3 }}
+  {{ $mounted := regexMatch `(?m)^\S+ /var/tmp ` (readFile "/proc/self/mounts") }}
 mount:
   var_tmp_nosuid_options:
     title: 1.1.2.5.3 | Ensure nosuid option set on /var/tmp partition
     mountpoint: '/var/tmp'
     exists: true
+    skip: {{ not $mounted }}
     opts:
     - nosuid
     meta:
@@ -22,9 +24,10 @@ file:
   var_tmp_nosuid_fstab_options:
     title: 1.1.2.5.3 | Ensure nosuid option set on /var/tmp partition
     exists: true
+    skip: {{ not $mounted }}
     path: /etc/fstab
     contents:
-    - '/\s\/var\/tmp\s.*nosuid.*/'
+    - '/^\s*[^#\s]\S*\s+\/var\/tmp\s+\S+\s+\S*\bnosuid\b/'
     meta:
       server: 1
       workstation: 1

@@ -38,7 +38,7 @@ file:
     - '!/[Aa]lma.*/'
     - '!/x86_64/'
     - '!/[Ll]inux/'
-    - '{{ .Vars.deb12cis_warning_banner }}'
+    - '{{ trim .Vars.deb12cis_warning_banner }}'
     meta:
       server: 1
       workstation: 1
