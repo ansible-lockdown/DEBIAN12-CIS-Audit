@@ -21,5 +21,4 @@ rules:
 # Ignore files with heavy Jinja2 templating that causes false positives
 ignore: |
   section_*/
-  goss.yml
-  standalone.yml
+  syver.yml
