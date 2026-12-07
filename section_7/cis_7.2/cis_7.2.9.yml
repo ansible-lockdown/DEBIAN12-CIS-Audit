@@ -29,7 +29,7 @@ command:
     title: 7.2.9 | Ensure local interactive user home directories are configured | owned
     skip: {{ not .Vars.run_heavy_tests }}
     skip-reason: run_heavy_tests is false
-    exec: "getent passwd | awk -F: '$3 >= 1000 && $3 <= 60000 && $1 != \"ftpd\" {print $1, $6}' | while read user dir; do [ -e \"$dir\" ] && owner=$(stat -L -c \"%U\" \"$dir\" 2>/dev/null) && [ \"$owner\" != \"$user\" ] && echo \"home dir for $user owned by $owner\"; done; true"
+    exec: "getent passwd | awk -F: '$3 >= {{ .Vars.min_int_uid }} && $3 <= 60000 && $1 != \"ftpd\" {print $1, $6}' | while read user dir; do [ -e \"$dir\" ] && owner=$(stat -L -c \"%U\" \"$dir\" 2>/dev/null) && [ \"$owner\" != \"$user\" ] && echo \"home dir for $user owned by $owner\"; done; true"
     exit-status: 0
     timeout: {{ .Vars.timeout_ms }}
     stdout:
@@ -44,7 +44,7 @@ command:
     title: 7.2.9 | Ensure local interactive user home directories are configured | permissions
     skip: {{ not .Vars.run_heavy_tests }}
     skip-reason: run_heavy_tests is false
-    exec: "getent passwd | awk -F: '$3 >= 1000 && $3 <= 60000 {print $6}' | while read dir; do [ -d \"$dir\" ] && find \"$dir\" -maxdepth 0 -perm /027; done; true"
+    exec: "getent passwd | awk -F: '$3 >= {{ .Vars.min_int_uid }} && $3 <= 60000 {print $6}' | while read dir; do [ -d \"$dir\" ] && find \"$dir\" -maxdepth 0 -perm /027; done; true"
     exit-status: 0
     timeout: {{ .Vars.timeout_ms }}
     stdout:

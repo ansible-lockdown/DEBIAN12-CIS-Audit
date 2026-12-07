@@ -8,7 +8,7 @@ command:
     exec: grep -h privileged /etc/audit/rules.d/*.rules
     exit-status: 0
     stdout:
-    - '/^\s*-a always,exit -F path=\S+ -F perm=x -F auid>=\d+ -F auid!=unset -k privileged$/'
+    - '/^\s*-a always,exit -F path=\S+ -F perm=x -F auid>=\d+ -F auid!=(unset|-1|4294967295) -k privileged$/'
     meta:
       server: 2
       workstation: 2
@@ -21,7 +21,7 @@ command:
     exec: auditctl -l | grep privileged
     exit-status: 0
     stdout:
-    - '/^-a always,exit (-S all )?-F path=\S+ -F perm=x -F auid>=\d+ -F auid!=(-1|unset) -F key=privileged$/'
+    - '/^-a always,exit (-S all )?-F path=\S+ -F perm=x -F auid>=\d+ -F auid!=(unset|-1|4294967295) -F key=privileged$/'
     meta:
       server: 2
       workstation: 2
