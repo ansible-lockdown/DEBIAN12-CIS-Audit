@@ -491,8 +491,6 @@ deb12cis_rsync_server: false
 deb12cis_rsync_mask: false
 deb12cis_snmp_server: false
 deb12cis_snmp_mask: false
-deb12cis_telnet_server: false
-deb12cis_telnet_mask: false
 deb12cis_tftp_server: false
 deb12cis_tftp_mask: false
 deb12cis_squid_server: false
@@ -634,6 +632,9 @@ deb12cis_remote_log_port: 514
 deb12cis_remote_log_protocol: tcp
 deb12cis_remote_log_retrycount: 100
 deb12cis_remote_log_queuesize: 1000
+
+# 6.2.3.x audit rules auid>= value - UID_MIN from /etc/login.defs (set by the role bridge)
+min_int_uid: 1000
 
 #  6.3
 

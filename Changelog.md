@@ -59,6 +59,14 @@
 - 6.1.4.1: benchmark log file classes, owner and group checked
 - 6.2.4.1 - 6.2.4.3: whole audit log directory, fail when auditd.conf is missing
 - 7.1.12: files and directories, benchmark mount filter
+- 1.7.10: XDMCP test scoped to the xdmcp section of the gdm3 config
+- 6.2.1.3: audit=1 checked on every grub.cfg linux line
+- 6.2.1.4: audit_backlog_limit checked on every grub.cfg linux line
+- 6.2.3.x: audit rule tests read auid from min_int_uid
+- 5.4.2.7, 7.2.9: UID boundary read from min_int_uid
+- 6.2.3.6, 6.2.3.9, 6.2.3.10: auid unset, -1 or 4294967295 accepted
+- 7.2.2: test reads /etc/shadow as a file
+- vars: min_int_uid added, unused telnet server keys removed
 
 # 1.1.0 - Initial
 
