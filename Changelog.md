@@ -59,6 +59,7 @@
 - 6.1.4.1: benchmark log file classes, owner and group checked
 - 6.2.4.1 - 6.2.4.3: whole audit log directory, fail when auditd.conf is missing
 - 7.1.12: files and directories, benchmark mount filter
+- 1.3.1.2: apparmor=1 and security=apparmor checked on every grub.cfg linux line
 - 1.7.10: XDMCP test scoped to the xdmcp section of the gdm3 config
 - 6.2.1.3: audit=1 checked on every grub.cfg linux line
 - 6.2.1.4: audit_backlog_limit checked on every grub.cfg linux line
