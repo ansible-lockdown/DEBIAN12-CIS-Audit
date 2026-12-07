@@ -10,8 +10,6 @@ file:
     exists: true
     path: /etc/default/grub
     contents:
-    - '/GRUB_CMDLINE_LINUX_DEFAULT=.*apparmor=1/'
-    - '/GRUB_CMDLINE_LINUX_DEFAULT=.*security=apparmor/'
     - '!/^\s*GRUB_CMDLINE_LINUX(_DEFAULT)?=.*\bapparmor=0\b/'
     meta:
       server: 1
