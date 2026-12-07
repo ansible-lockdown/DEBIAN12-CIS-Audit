@@ -7,7 +7,7 @@ command:
     title: 1.6.10 | Ensure access to sshd warning banner is configured
     exit-status: 0
     exec: |
-      b="$(sshd -T 2>/dev/null | awk '$1 == "banner" {print $2}')"; [ -e "$b" ] && find -L "$b" -maxdepth 0 \( ! -user root -o ! -group root -o -perm /133 \); echo checked
+      b="$(sshd -T 2>/dev/null | awk 'tolower($1) == "banner" {print $2}')"; [ -e "$b" ] && find -L "$b" -maxdepth 0 \( ! -user root -o ! -group root -o -perm /133 \); echo checked
     stdout:
     - '/^checked$/'
     - '!/^\//'

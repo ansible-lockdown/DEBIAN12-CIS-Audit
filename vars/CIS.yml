@@ -26,6 +26,9 @@ deb12cis_level_2: true
 #  to enable rules that may have IO impact on a system e.g. full filesystem scans or CPU heavy
 run_heavy_tests: true
 
+# Interactive UID_MIN discovered from /etc/login.defs, used by the auid audit rule tests
+min_int_uid: 1000
+
 #  True is BIOS based system else set to false
 deb12cis_legacy_boot: false
 

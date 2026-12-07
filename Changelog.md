@@ -2,6 +2,18 @@
 
 # 2.0.0
 
+## CIS Benchmark v2.0.0
+## December 2026 - QA fixes
+
+- 1.6.10: sshd banner lookup is case-insensitive
+- 6.2.1.3: audit=1 checked on every grub.cfg linux line
+- 6.2.1.4: audit_backlog_limit checked on every grub.cfg linux line
+- 6.2.3.x: audit rule tests read auid from min_int_uid
+- 6.2.3.10, 6.2.3.18, 6.2.3.19: auid unset, -1 or 4294967295 accepted
+- 7.2.2: test reads /etc/shadow as a file
+- 7.2.9: home directory tests read min_int_uid
+- vars: min_int_uid added
+
 ## CIS v2.0.0
 
 - benchmark_version v2.0.0, 333 controls
