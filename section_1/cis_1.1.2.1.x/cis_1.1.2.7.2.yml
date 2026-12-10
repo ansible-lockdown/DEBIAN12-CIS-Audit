@@ -2,11 +2,13 @@
 
 {{ if .Vars.deb12cis_level_1 }}
   {{ if .Vars.deb12cis_rule_1_1_2_7_2 }}
+  {{ $mounted := regexMatch `(?m)^\S+ /var/log/audit ` (readFile "/proc/self/mounts") }}
 mount:
   var_log_audit_nodev_options:
     title: 1.1.2.7.2 | Ensure nodev option set on /var/log/audit partition
     mountpoint: '/var/log/audit'
     exists: true
+    skip: {{ not $mounted }}
     opts:
     - nodev
     meta:
@@ -22,9 +24,10 @@ file:
   var_log_audit_nodev_fstab_options:
     title: 1.1.2.7.2 | Ensure nodev option set on /var/log/audit partition
     exists: true
+    skip: {{ not $mounted }}
     path: /etc/fstab
     contents:
-    - '/\s\/var\/log\/audit\s.*nodev/'
+    - '/^\s*[^#\s]\S*\s+\/var\/log\/audit\s+\S+\s+\S*\bnodev\b/'
     meta:
       server: 1
       workstation: 1

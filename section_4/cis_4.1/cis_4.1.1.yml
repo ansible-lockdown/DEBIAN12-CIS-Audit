@@ -2,14 +2,19 @@
 
 {{ if .Vars.deb12cis_level_1 }}
   {{ if .Vars.deb12cis_rule_4_1_1 }}
-    {{ if eq .Vars.deb12cis_firewall_package "nftables" }}
-file:
-  firewalld_masked:
-    title: 4.1.1 | Ensure a single firewall configuration utility is in use | firewalld masked
-    path: /etc/systemd/system/firewalld.service
-    filetype: symlink
-    linked-to: /dev/null
-    exists: true
+command:
+  single_firewall_utility:
+    title: 4.1.1 | Ensure a single firewall configuration utility is in use
+    exec: |
+      active=0
+      for fw in ufw nftables iptables; do
+        cmd=$fw; [ "$fw" = nftables ] && cmd=nft
+        command -v $cmd >/dev/null 2>&1 && systemctl is-enabled --quiet $fw 2>/dev/null && systemctl is-active --quiet $fw 2>/dev/null && active=$((active+1))
+      done
+      if [ "$active" -eq 1 ]; then echo "PASS: $active firewall utility active"; else echo "FAIL: $active firewall utilities active"; fi
+    exit-status: 0
+    stdout:
+    - '/^PASS: /'
     meta:
       server: 1
       workstation: 1
@@ -17,96 +22,5 @@ file:
       - 4.1.1
       NIST800-53R5:
       - NA
-service:
-  firewalld_stopped:
-    title: 4.1.1 | Ensure a single firewall configuration utility is in use | firewalld service stopped
-    name: firewalld
-    enabled: false
-    running: false
-    meta:
-      server: 1
-      workstation: 1
-      CIS_ID:
-      - 4.1.1
-      NIST800-53R5:
-      - NA
-  nftables_stopped:
-    title: 4.1.1 | Ensure a single firewall configuration utility is in use | nftables running
-    name: nftables
-    enabled: true
-    running: true
-    meta:
-      server: 1
-      workstation: 1
-      CIS_ID:
-      - 4.1.1
-      NIST800-53R5:
-      - NA
-  iptables_stopped:
-    title: 4.1.1 | Ensure a single firewall configuration utility is in use | iptables running
-    name: iptables
-    enabled: true
-    running: true
-    meta:
-      server: 1
-      workstation: 1
-      CIS_ID:
-      - 4.1.1
-      NIST800-53R5:
-      - NA
-  {{ end }}
-  {{ if eq .Vars.deb12cis_firewall_package "firewalld" }}
-file:
-  nftables_masked:
-    title: 4.1.1 | Ensure a single firewall configuration utility is in use | nftables masked
-    path: /etc/systemd/system/nftables.service
-    filetype: symlink
-    linked-to: /dev/null
-    exists: true
-    meta:
-      server: 1
-      workstation: 1
-      CIS_ID:
-      - 4.1.1
-      NIST800-53R5:
-      - NA
-service:
-  firewalld_started:
-    title: 4.1.1 | Ensure a single firewall configuration utility is in use | firewalld running and enabled
-    name: firewalld
-    enabled: true
-    running: true
-    meta:
-      server: 1
-      workstation: 1
-      CIS_ID:
-      - 4.1.1
-      NIST800-53R5:
-      - NA
-  nftables_stopped:
-    title: 4.1.1 | Ensure a single firewall configuration utility is in use | nftables stopped
-    name: nftables
-    enabled: false
-    running: false
-    meta:
-      server: 1
-      workstation: 1
-      CIS_ID:
-      - 4.1.1
-      NIST800-53R5:
-      - NA
-  iptables_stopped:
-    title: 4.1.1 | Ensure a single firewall configuration utility is in use | iptables running
-    name: iptables
-    enabled: true
-    running: true
-    meta:
-      server: 1
-      workstation: 1
-      CIS_ID:
-      - 4.1.1
-      NIST800-53R5:
-      - NA
-    {{ end }}
   {{ end }}
 {{ end }}

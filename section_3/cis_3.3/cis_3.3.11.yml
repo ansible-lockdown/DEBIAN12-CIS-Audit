@@ -1,13 +1,13 @@
 ---
 
 {{ if .Vars.deb12cis_level_1 }}
-  {{ if .Vars.deb12cis_ipv6_required }}
-    {{ if .Vars.deb12cis_rule_3_3_11 }}
+  {{ if .Vars.deb12cis_rule_3_3_11 }}
 kernel-param:
   net.ipv6.conf.all.accept_ra:
-    title: 3.3.11 | Ensure ipv6 router advertisements are not accepted
-    value: '0'
+    title: 3.3.11 | Ensure ipv6 router advertisements are not accepted | net.ipv6.conf.all.accept_ra running
+    skip: {{ not .Vars.deb12cis_ipv6_required }}
     name: net.ipv6.conf.all.accept_ra
+    value: '0'
     meta:
       server: 1
       workstation: 1
@@ -20,9 +20,10 @@ kernel-param:
       - CM-7
       - IA-5
   net.ipv6.conf.default.accept_ra:
-    title: 3.3.11 | Ensure ipv6 router advertisements are not accepted
-    value: '0'
+    title: 3.3.11 | Ensure ipv6 router advertisements are not accepted | net.ipv6.conf.default.accept_ra running
+    skip: {{ not .Vars.deb12cis_ipv6_required }}
     name: net.ipv6.conf.default.accept_ra
+    value: '0'
     meta:
       server: 1
       workstation: 1
@@ -35,16 +36,16 @@ kernel-param:
       - CM-7
       - IA-5
 command:
-  ipv6_all_accept_ra:
-    title: 3.3.11 | Ensure ipv6 router advertisements are not accepted | live ipv6 all
-    exec: grep net.ipv6.conf.all.accept_ra /etc/sysctl.conf /etc/sysctl.d/*.conf /run/sysctl.d/*.conf /usr/local/lib/sysctl.d/*.conf /usr/lib/sysctl.d/*.conf /lib/sysctl.d/*.conf
-    exit-status:
-      or:
-      - 0
-      - 2
+  net_ipv6_conf_all_accept_ra_conf:
+    title: 3.3.11 | Ensure ipv6 router advertisements are not accepted | net.ipv6.conf.all.accept_ra persistent
+    skip: {{ not .Vars.deb12cis_ipv6_required }}
+    exec: |
+      l_sysctl="$(readlink -f /lib/systemd/systemd-sysctl)"
+      l_ufwscf="$([ -f /etc/default/ufw ] && awk -F= '/^[[:space:]]*IPT_SYSCTL=/ {print $2}' /etc/default/ufw | tr -d '"' | xargs)"
+      { "$l_sysctl" --cat-config 2>/dev/null; [ -n "$l_ufwscf" ] && cat "$l_ufwscf" 2>/dev/null; } | awk -F= -v p="net.ipv6.conf.all.accept_ra" '!/^[[:space:]]*[#;]/ && index($0, "=") { k = $1; gsub(/[[:space:]]/, "", k); sub(/^-/, "", k); gsub(/\//, ".", k); if (k == p) { v = $2; gsub(/[[:space:]]/, "", v) } } END { print p "=" v }'
+    exit-status: 0
     stdout:
-    - '/.*:net.ipv6.conf.all.accept_ra( |)=( |)0/'
-    - '!/.*:net.ipv6.conf.all.accept_ra( |)=( |)1/'
+    - '/^net\.ipv6\.conf\.all\.accept_ra=0$/'
     meta:
       server: 1
       workstation: 1
@@ -56,16 +57,16 @@ command:
       - CM-6
       - CM-7
       - IA-5
-  ipv6_default_accept_ra:
-    title: 3.3.11 | Ensure ipv6 router advertisements are not accepted | live ipv6 default
-    exec: grep net.ipv6.conf.default.accept_ra /etc/sysctl.conf /etc/sysctl.d/*.conf /run/sysctl.d/*.conf /usr/local/lib/sysctl.d/*.conf /usr/lib/sysctl.d/*.conf /lib/sysctl.d/*.conf
-    exit-status:
-      or:
-      - 0
-      - 2
+  net_ipv6_conf_default_accept_ra_conf:
+    title: 3.3.11 | Ensure ipv6 router advertisements are not accepted | net.ipv6.conf.default.accept_ra persistent
+    skip: {{ not .Vars.deb12cis_ipv6_required }}
+    exec: |
+      l_sysctl="$(readlink -f /lib/systemd/systemd-sysctl)"
+      l_ufwscf="$([ -f /etc/default/ufw ] && awk -F= '/^[[:space:]]*IPT_SYSCTL=/ {print $2}' /etc/default/ufw | tr -d '"' | xargs)"
+      { "$l_sysctl" --cat-config 2>/dev/null; [ -n "$l_ufwscf" ] && cat "$l_ufwscf" 2>/dev/null; } | awk -F= -v p="net.ipv6.conf.default.accept_ra" '!/^[[:space:]]*[#;]/ && index($0, "=") { k = $1; gsub(/[[:space:]]/, "", k); sub(/^-/, "", k); gsub(/\//, ".", k); if (k == p) { v = $2; gsub(/[[:space:]]/, "", v) } } END { print p "=" v }'
+    exit-status: 0
     stdout:
-    - '/.*:net.ipv6.conf.default.accept_ra( |)=( |)0/'
-    - '!/.*:net.ipv6.conf.default.accept_ra( |)=( |)1/'
+    - '/^net\.ipv6\.conf\.default\.accept_ra=0$/'
     meta:
       server: 1
       workstation: 1
@@ -77,6 +78,5 @@ command:
       - CM-6
       - CM-7
       - IA-5
-    {{ end }}
   {{ end }}
 {{ end }}

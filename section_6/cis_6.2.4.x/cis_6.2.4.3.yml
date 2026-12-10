@@ -3,12 +3,31 @@
 {{ if .Vars.deb12cis_level_2 }}
   {{ if .Vars.deb12cis_rule_6_2_4_3 }}
 command:
-  audit_logfile_owner:
-    title: 6.2.4.3 | Ensure audit log files group owner is configured
-    exec: for file in `grep ^log_file /etc/audit/auditd.conf | awk '{ print $NF }'`; do stat -Lc "%n_%G" $file; done
+  audit_logfile_group_setting:
+    title: 6.2.4.3 | Ensure audit log files group owner is configured | log_group setting
+    exec: |
+      [ -f /etc/audit/auditd.conf ] || { echo "FAIL: /etc/audit/auditd.conf not found"; exit 0; }
+      awk -F= '/^[[:space:]]*log_group[[:space:]]*=/ {v = $2} END {gsub(/[[:space:]]/, "", v); print (v == "" ? "root" : v)}' /etc/audit/auditd.conf
     exit-status: 0
     stdout:
-    - '/.*_(root|adm)$/'
+    - '/^(adm|root)$/'
+    meta:
+      server: 2
+      workstation: 2
+      CIS_ID:
+      - 6.2.4.3
+      NIST800-53R5:
+      - AU-3
+  audit_logfile_group:
+    title: 6.2.4.3 | Ensure audit log files group owner is configured | file group
+    exec: |
+      [ -f /etc/audit/auditd.conf ] || { echo "FAIL: /etc/audit/auditd.conf not found"; exit 0; }
+      l_dir="$(dirname "$(awk -F= '/^[[:space:]]*log_file[[:space:]]*=/ {print $2}' /etc/audit/auditd.conf | tail -n 1 | xargs)")"
+      [ -d "$l_dir" ] && [ "$l_dir" != "." ] || { echo "FAIL: audit log directory not found from /etc/audit/auditd.conf"; exit 0; }
+      find -L "$l_dir" -not -path "$l_dir"/lost+found -type f \( ! -group root -a ! -group adm \) -exec stat -Lc 'FAIL: %n group %G' {} +
+    exit-status: 0
+    stdout:
+    - '!/./'
     meta:
       server: 2
       workstation: 2

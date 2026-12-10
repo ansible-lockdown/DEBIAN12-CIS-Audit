@@ -5,11 +5,11 @@
 file:
   ssh_usepam:
     title: 5.1.22 | Ensure sshd UsePAM is enabled
-    path: /etc/ssh/sshd_config
+    path: {{ .Vars.deb12cis_sshd_config_file }}
     exists: true
     contents:
-    - 'UsePAM yes'
-    - '!/^UsePAM no/'
+    - '/(?i)^\s*UsePAM\s+yes\s*$/'
+    - '!/(?i)^\s*UsePAM\s+no/'
     meta:
       server: 1
       workstation: 1

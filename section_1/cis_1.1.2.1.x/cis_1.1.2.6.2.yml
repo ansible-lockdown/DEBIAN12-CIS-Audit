@@ -2,11 +2,13 @@
 
 {{ if .Vars.deb12cis_level_1 }}
   {{ if .Vars.deb12cis_rule_1_1_2_6_2 }}
+  {{ $mounted := regexMatch `(?m)^\S+ /var/log ` (readFile "/proc/self/mounts") }}
 mount:
   var_log_nodev_options:
     title: 1.1.2.6.2 | Ensure nodev option set on /var/log partition
     mountpoint: '/var/log'
     exists: true
+    skip: {{ not $mounted }}
     opts:
     - nodev
     meta:
@@ -22,9 +24,10 @@ file:
   var_log_nodev_fstab_options:
     title: 1.1.2.6.2 | Ensure nodev option set on /var/log partition
     exists: true
+    skip: {{ not $mounted }}
     path: /etc/fstab
     contents:
-    - '/\s\/var\/log\s.*nodev/'
+    - '/^\s*[^#\s]\S*\s+\/var\/log\s+\S+\s+\S*\bnodev\b/'
     meta:
       server: 1
       workstation: 1

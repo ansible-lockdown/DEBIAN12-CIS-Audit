@@ -5,14 +5,14 @@
 file:
   sshd_disableforwarding:
     title: 5.1.8 | Ensure sshd DisableForwarding is enabled
-    path: /etc/ssh/sshd_config
+    path: {{ .Vars.deb12cis_sshd_config_file }}
     exists: true
     contents:
-    - 'DisableForwarding yes'
-    - '!/^DisableForwarding no/'
+    - '/(?i)^\s*DisableForwarding\s+yes\s*$/'
+    - '!/(?i)^\s*DisableForwarding\s+no/'
     meta:
       server: 2
-      workstation: 2
+      workstation: 1
       CIS_ID:
       - 5.1.8
       NIST800-53R5:

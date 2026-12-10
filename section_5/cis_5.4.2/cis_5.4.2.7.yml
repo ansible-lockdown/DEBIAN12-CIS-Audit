@@ -5,7 +5,7 @@
 command:
   secure_system_accts:
     title: 5.4.2.7 | Ensure system accounts do not have a valid login shell
-    exec: "awk -F: '$3<1000' /etc/passwd | grep -Ev 'root|sync|halt|shutdown|nfsnobody|/sbin/nologin|/bin/false'"
+    exec: "awk -F: '$3<{{ .Vars.min_int_uid }}' /etc/passwd | grep -Ev 'root|sync|halt|shutdown|nfsnobody|/sbin/nologin|/bin/false'"
     exit-status: 1
     stdout:
     - '!/./'

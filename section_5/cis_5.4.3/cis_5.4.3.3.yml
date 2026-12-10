@@ -5,11 +5,40 @@
 command:
   umask_profile_scripts:
     title: 5.4.3.3 | Ensure default user umask is configured
-    exec: 'grep -i "^\s*umask" /etc/profile /etc/profile.d/*.sh /etc/login.defs | cut -d ":" -f 2'
+    exec: |
+      l_good='^\h*umask\h+(0?[0-7][2-7]7|u(=[rwx]{0,3}),g=([rx]{0,2}),o=)(\h*#.*)?$'
+      l_weak='^\h*umask\h+(([0-7][0-7][01][0-7]\b|[0-7][0-7][0-7][0-6]\b)|([0-7][01][0-7]\b|[0-7][0-7][0-6]\b)|(u=[rwx]{1,3},)?(((g=[rx]?[rx]?w[rx]?[rx]?\b)(,o=[rwx]{1,3})?)|((g=[wrx]{1,3},)?o=[wrx]{1,3}\b)))'
+      l_pam_weak='^\h*session\h+[^#\n\r]+\h+pam_umask\.so\h+([^#\n\r]+\h+)?umask=(([0-7][0-7][01][0-7]\b|[0-7][0-7][0-7][0-6]\b)|([0-7][01][0-7]\b))'
+      l_ok=""
+      l_bad=""
+      f_chk() {
+        if grep -Psiq -- "$l_good" "$1"; then
+          l_ok="$l_ok $1"
+        elif grep -Psiq -- "$l_weak" "$1"; then
+          l_bad="$l_bad $1"
+        fi
+      }
+      for l_file in $(find /etc/profile.d/ -type f -name '*.sh' 2>/dev/null); do
+        f_chk "$l_file"
+      done
+      for l_file in /etc/profile /etc/bashrc /etc/bash.bashrc; do
+        [ -z "$l_ok" ] && f_chk "$l_file"
+      done
+      if [ -z "$l_ok" ] && grep -Psiq -- "$l_pam_weak" /etc/pam.d/postlogin; then
+        l_bad="$l_bad /etc/pam.d/postlogin"
+      fi
+      for l_file in /etc/login.defs /etc/default/login; do
+        [ -z "$l_ok" ] && f_chk "$l_file"
+      done
+      [ -z "$l_ok" ] && [ -z "$l_bad" ] && echo "FAIL: umask is not set"
+      for l_file in $l_bad; do
+        echo "FAIL: umask is incorrectly set in $l_file"
+      done
+      echo "scan_done"
     exit-status: 0
     stdout:
-    - '/(?i)umask\s+(0|)0[2-7][7]/'
-    - '!/(?i)umask\s+[7][0-1][0-6]/'
+    - '/^scan_done$/'
+    - '!/^FAIL:/'
     meta:
       server: 1
       workstation: 1
