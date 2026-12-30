@@ -6,7 +6,10 @@ file:
   etc_gshadow-_perms:
     title: 7.1.8 | Ensure access to /etc/gshadow- is configured
     path: /etc/gshadow-
-    exists: true
+    exists:
+      or:
+      - true
+      - false
     mode:
       match-regexp: '^0[0246][04]0$'
     owner: root

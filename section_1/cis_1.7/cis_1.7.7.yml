@@ -10,8 +10,8 @@ file:
     path: /etc/gdm3/daemon.conf
     exists: true
     contents:
-    - '/^\s*WaylandEnable\s*=\s*false\s*$/'
-    - '!/^\s*WaylandEnable\s*=\s*true/'
+    - '/(?i)^\s*WaylandEnable\s*=\s*false\s*$/'
+    - '!/(?i)^\s*WaylandEnable\s*=\s*true/'
     meta:
       server: 2
       workstation: 2

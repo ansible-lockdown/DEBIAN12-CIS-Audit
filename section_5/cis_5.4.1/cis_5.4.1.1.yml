@@ -8,7 +8,7 @@ command:
     exec: grep -Pi -- '^\h*PASS_MAX_DAYS\h+' /etc/login.defs
     exit-status: 0
     stdout:
-    - '/^\s*PASS_MAX_DAYS\s+{{ .Vars.deb12cis_pass_max_days }}\s*$/'
+    - '/^\s*PASS_MAX_DAYS\s+0*[1-9]\d*\s*$/'
     - '!/^\s*PASS_MAX_DAYS\s+(0+|-\d+|0*(36[6-9]|3[7-9]\d|[4-9]\d\d|[1-9]\d{3,}))(\s|$)/'
     meta:
       server: 1

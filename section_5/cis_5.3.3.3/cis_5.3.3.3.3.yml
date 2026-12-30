@@ -2,27 +2,34 @@
 
 {{ if .Vars.deb12cis_level_1 }}
   {{ if .Vars.deb12cis_rule_5_3_3_3_3 }}
-file:
-  pwhistory_use_authtok:
-    title: 5.3.3.3.3 | Ensure pam_pwhistory includes use_authtok | common-password
+command:
+  pwhistory_use_authtok_setting:
+    title: 5.3.3.3.3 | Ensure pam_pwhistory includes use_authtok | pwhistory.conf or common-password
     skip: {{ not .Vars.deb12cis_disruption_high }}
     skip-reason: deb12cis_disruption_high is false, the role does not change the PAM configuration
-    path: /etc/pam.d/common-password
-    exists: true
-    contents:
-    - '/^\s*password\s*(requisite|required)\s*pam_pwhistory.so.*use_authtok/'
+    exec: |
+      c=/etc/security/pwhistory.conf; p=/etc/pam.d/common-password
+      if grep -Psiq -- '^\h*use_authtok\b' $c && grep -Psiq -- '^\h*password\h+[^#\n\r]+\h+pam_pwhistory\.so\h+([^#\n\r]+\h+)?use_authtok\b' $p; then
+        echo "FAIL: use_authtok is set in $c and $p"
+      elif grep -Psiq -- '^\h*use_authtok\b' $c || grep -Psiq -- '^\h*password\h+[^#\n\r]+\h+pam_pwhistory\.so\h+([^#\n\r]+\h+)?use_authtok\b' $p; then
+        echo "PASS"
+      else
+        echo "FAIL: use_authtok is not configured"
+      fi
+    exit-status: 0
+    stdout:
+    - '/^PASS$/'
     meta:
       server: 1
       workstation: 1
       CIS_ID:
       - 5.3.3.3.3
       NIST800-53R5: IA-5
-command:
   pwhistory_use_authtok_pam_configs:
     title: 5.3.3.3.3 | Ensure pam_pwhistory includes use_authtok | pam_configs
     skip: {{ not .Vars.deb12cis_disruption_high }}
     skip-reason: deb12cis_disruption_high is false, the role does not change the PAM configuration
-    exec: for file in `awk '/Password-Type:/{ f = 1;next } /-Type:/{ f = 0 } f {if (/pam_pwhistory\.so/) print FILENAME}' /usr/share/pam-configs/*`; do grep pam_pwhistory $file | grep -v use_authtok; done
+    exec: grep -Psiq -- '^\h*use_authtok\b' /etc/security/pwhistory.conf || for file in `awk '/Password-Type:/{ f = 1;next } /-Type:/{ f = 0 } f {if (/pam_pwhistory\.so/) print FILENAME}' /usr/share/pam-configs/*`; do grep pam_pwhistory $file | grep -v use_authtok; done
     exit-status:
       or:
       - 0
