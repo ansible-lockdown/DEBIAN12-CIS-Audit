@@ -2,27 +2,34 @@
 
 {{ if .Vars.deb12cis_level_1 }}
   {{ if .Vars.deb12cis_rule_5_3_3_3_1 }}
-file:
-  pwhistory_remember_common_passwd:
-    title: 5.3.3.3.1 | Ensure password history remember is configured | common-password
+command:
+  pwhistory_remember_setting:
+    title: 5.3.3.3.1 | Ensure password history remember is configured | pwhistory.conf or common-password
     skip: {{ not .Vars.deb12cis_disruption_high }}
     skip-reason: deb12cis_disruption_high is false, the role does not change the PAM configuration
-    path: /etc/pam.d/common-password
-    exists: true
-    contents:
-    - '/^\s*password\s*(requisite|required)\s*pam_pwhistory.so.*remember\s*=\s*(2[4-9]|[3-9][0-9]|[1-9][0-9]{2,})\b/'
+    exec: |
+      c=/etc/security/pwhistory.conf; p=/etc/pam.d/common-password
+      if grep -Psiq -- '^\h*remember\h*=' $c && grep -Psiq -- '^\h*password\h+[^#\n\r]+\h+pam_pwhistory\.so\h+([^#\n\r]+\h+)?remember=' $p; then
+        echo "FAIL: remember is set in $c and $p"
+      elif grep -Psiq -- '^\h*remember\h*=\h*(2[4-9]|[3-9][0-9]|[1-9][0-9]{2,})\b' $c || grep -Psiq -- '^\h*password\h+[^#\n\r]+\h+pam_pwhistory\.so\h+([^#\n\r]+\h+)?remember=(2[4-9]|[3-9][0-9]|[1-9][0-9]{2,})\b' $p; then
+        echo "PASS"
+      else
+        echo "FAIL: remember is not configured"
+      fi
+    exit-status: 0
+    stdout:
+    - '/^PASS$/'
     meta:
       server: 1
       workstation: 1
       CIS_ID:
       - 5.3.3.3.1
       NIST800-53R5: IA-5
-command:
   pwhistory_remember_pam_configs:
     title: 5.3.3.3.1 | Ensure password history remember is configured | pam_configs
     skip: {{ not .Vars.deb12cis_disruption_high }}
     skip-reason: deb12cis_disruption_high is false, the role does not change the PAM configuration
-    exec:  for file in `awk '/Password-Type:/{ f = 1;next } /-Type:/{ f = 0 } f {if (/pam_pwhistory\.so/) print FILENAME}' /usr/share/pam-configs/*`; do grep pam_pwhistory $file | grep -v remember;  done
+    exec: grep -Psiq -- '^\h*remember\h*=' /etc/security/pwhistory.conf || for file in `awk '/Password-Type:/{ f = 1;next } /-Type:/{ f = 0 } f {if (/pam_pwhistory\.so/) print FILENAME}' /usr/share/pam-configs/*`; do grep pam_pwhistory $file | grep -v remember;  done
     exit-status:
       or:
       - 0

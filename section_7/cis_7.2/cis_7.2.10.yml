@@ -7,11 +7,24 @@ command:
     title: 7.2.10 | Ensure local interactive user dot files access is configured
     skip: {{ not .Vars.run_heavy_tests }}
     skip-reason: run_heavy_tests is false
-    exec: 'find /home/  \( -name .netrc -o -name .rhost -o -name .forward \)'
+    exec: |
+      awk -F: 'NR == FNR { if ($0 ~ /^\// && $0 !~ /\/nologin$/) l_shell[$0] = 1; next } ($NF in l_shell) { print $1 ":" $(NF-1) }' /etc/shells /etc/passwd | while IFS=: read -r l_user l_home; do
+        case "$(findmnt -no FSTYPE --target "$l_home" 2>/dev/null)" in
+          nfs|nfs4|cifs|smbfs|smb3|fuse.sshfs|afs|ncpfs|glusterfs|ceph) echo "SKIP: $l_home is on a network filesystem"; continue ;;
+        esac
+        [ -d "$l_home" ] || continue
+        l_group="$(id -gn "$l_user")"
+        find "$l_home" -xdev -type f \( -name .forward -o -name .rhosts \) -printf 'FAIL: %p exists\n'
+        find "$l_home" -xdev -type f \( -name .netrc -o -name .bash_history \) -perm /0177 -printf 'FAIL: %p is mode %#m\n'
+        find "$l_home" -xdev -type f -name '.*' ! -name .netrc ! -name .bash_history ! -name .forward ! -name .rhosts -perm /0133 -printf 'FAIL: %p is mode %#m\n'
+        find "$l_home" -xdev -type f -name '.*' \( ! -user "$l_user" -o ! -group "$l_group" \) -printf 'FAIL: %p is owned by %u:%g\n'
+      done
+      echo END
     exit-status: 0
     timeout: {{ .Vars.timeout_ms }}
     stdout:
-    - '!/./'
+    - '/^END$/'
+    - '!/^FAIL:/'
     meta:
       server: 1
       workstation: 1

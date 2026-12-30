@@ -559,7 +559,7 @@ deb12cis_time_sync_tool: "systemd-timesyncd"
 # of the time synchronization mechanism you are using.
 deb12cis_time_pool:
   - name: time.nist.gov
-    pool_options: iburst maxsources 4
+    options: iburst maxsources 4
 
 # The following variable represents a list of of time servers used
 # for configuring chrony and timesyncd
@@ -568,11 +568,11 @@ deb12cis_time_pool:
 # of the time synchronization mechanism you are using.
 deb12cis_time_servers:
   - name: time-a-g.nist.gov
-    server_options: iburst
+    options: iburst
   - name: time-b-g.nist.gov
-    server_options: iburst
+    options: iburst
   - name: time-c-g.nist.gov
-    server_options: iburst
+    options: iburst
 
 # Section 3
 
@@ -621,10 +621,17 @@ deb12cis_sshd_client_alive_interval: 15
 deb12cis_sshd_client_alive_count_max: 3
 
 ## 5.2.4 users the role leaves with NOPASSWD in sudoers
-deb12cis_sudoers_exclude_nopasswd_list: []
+deb12cis_sudoers_exclude_nopasswd_list:
+  - admin
+  - vagrant
 
 ## 5.2.7 set sugroup if differs from wheel
 deb12cis_sugroup: nosugroup
+
+# Accounts that must keep su access (e.g. a password reconciliation account) are listed here and become
+# the only members of deb12cis_sugroup. Any member set here is an exception to the benchmark and needs a
+# documented site reason. Must be a list. Default empty, as CIS requires.
+deb12cis_sugroup_members: []
 
 
 ## 5.3.3.2.3 Set option used for password complexity
@@ -646,6 +653,14 @@ deb12cis_force_user_warnage: false
 deb12cis_system_users_shell: []
 deb12cis_playbook_user: ''
 
+# This variable specifies the path of the timeout setting file.
+# (TMOUT setting can be set in multiple files, but only one is required for the
+# rule to pass. Options are:
+# - a file in `/etc/profile.d/` ending in `.s`,
+# - `/etc/profile`, or
+# - `/etc/bash.bashrc`.
+deb12cis_shell_session_file: /etc/profile.d/tmout.sh
+
 # Section 6
 
 # Control 6.1.x
@@ -664,6 +679,11 @@ deb12cis_syslog_type: journald
 # Control 6.2.3. x
 ## Set if host is a logserver
 deb12cis_system_is_log_server: false
+
+## Control 6.1.2.4 | PATCH | Ensure rsyslog logging is configured
+# This variable governs if current Ansible role should manage syslog settings
+# in /etc/rsyslog.conf file, namely mail, news and misc(warn, messages)
+deb12cis_rsyslog_ansiblemanaged: true
 
 # Log server settings
 # 6.1.2.5 is only tested when rsyslog forwarding is configured

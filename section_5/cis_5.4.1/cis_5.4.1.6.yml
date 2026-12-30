@@ -6,8 +6,7 @@ command:
   passwd_chg_past:
     title: 5.4.1.6 | Ensure all users last password change date is in the past
     exec: |
-      awk -F: -v now="$(($(date +%s) / 86400))" '$3 ~ /^[0-9]+$/ && $3 > now {print "FAIL: " $1 " last change " $3}' /etc/shadow
-      echo "scan_done"
+      awk -F: -v today="$(($(date +%s)/86400))" '$2 ~ /^[$].+[$]/ && $3 > today {print "FAIL: " $1}' /etc/shadow && echo "scan_done"
     exit-status: 0
     stdout:
     - '/^scan_done$/'

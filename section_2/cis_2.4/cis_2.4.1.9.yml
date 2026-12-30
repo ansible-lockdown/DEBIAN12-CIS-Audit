@@ -6,7 +6,17 @@ file:
   cron_deny_users:
     title: 2.4.1.9 | Ensure access to crontab is configured
     path: /etc/cron.deny
-    exists: false
+    exists:
+      or:
+      - true
+      - false
+    owner: root
+    group:
+      or:
+      - root
+      - crontab
+    mode:
+      match-regexp: '^0[0246][04]0$'
     meta:
       server: 1
       workstation: 1

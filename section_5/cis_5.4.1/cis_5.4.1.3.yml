@@ -8,7 +8,6 @@ file:
     path: /etc/login.defs
     exists: true
     contents:
-    - '/^\s*PASS_WARN_AGE\s+{{ .Vars.deb12cis_pass_warn_age }}\s*$/'
     - '/^\s*PASS_WARN_AGE\s+0*([7-9]|[1-9]\d+)\s*$/'
     - '!/^\s*PASS_WARN_AGE\s+(0*[0-6]|-\d+)(\s|$)/'
     meta:

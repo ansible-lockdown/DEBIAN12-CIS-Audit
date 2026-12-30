@@ -6,7 +6,17 @@ file:
   at_deny_users:
     title: 2.4.2.1 | Ensure access to at is configured
     path: /etc/at.deny
-    exists: false
+    exists:
+      or:
+      - true
+      - false
+    owner: root
+    group:
+      or:
+      - root
+      - daemon
+    mode:
+      match-regexp: '^0[0246][04]0$'
     meta:
       server: 1
       workstation: 1

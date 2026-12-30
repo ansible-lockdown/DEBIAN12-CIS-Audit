@@ -5,6 +5,8 @@
 command:
   rsyslog_logging:
     title: 6.1.2.4 | Ensure rsyslog logging is configured
+    skip: {{ eq (printf "%v" (index .Vars "deb12cis_rsyslog_ansiblemanaged")) "false" }}
+    skip-reason: rsyslog rules are left to the site, deb12cis_rsyslog_ansiblemanaged is false
     exec: grep -hsEv '^[[:space:]]*(#|$)' /etc/rsyslog.conf /etc/rsyslog.d/*.conf
     exit-status:
       or:

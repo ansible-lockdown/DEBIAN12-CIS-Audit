@@ -5,6 +5,21 @@
 ## CIS Benchmark v2.0.0
 ## December 2026 - QA fixes
 
+- 1.7.7: WaylandEnable matched in any case
+- 2.4.1.9, 2.4.2.1: cron.deny and at.deny permissions checked
+- 5.2.4: NOPASSWD on continuation lines and excluded users read correctly
+- 5.2.7: deb12cis_sugroup_members accepted
+- 5.3.3.3.x: pwhistory.conf or common-password accepted, both set fails
+- 5.4.1.1, 5.4.1.3: benchmark ranges, stricter values pass
+- 5.4.1.6: accounts without a password hash ignored
+- 5.4.3.2: deb12cis_shell_session_file, value, readonly and export checked per file
+- 6.1.2.4: skipped with a reason when deb12cis_rsyslog_ansiblemanaged is false
+- 7.1.8: missing /etc/gshadow- accepted
+- 7.1.11, 7.1.12: docker storage skipped
+- 7.1.12: subuid and subgid ranges skipped, owner and group tested separately
+- 7.2.9: users taken from /etc/shells, root included
+- 7.2.10: dot file modes and owners checked
+- vars: regenerated from the role defaults
 - 1.3.1.2: checks apparmor=0 is absent, as the benchmark
 - 1.6.10: sshd banner lookup is case-insensitive
 - 6.2.1.3: audit=1 checked on every grub.cfg linux line
